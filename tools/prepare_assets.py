@@ -59,15 +59,15 @@ def load(stem):
         im = im.resize((W, H), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32) / 255.0
     if stem in ("3A", "4A") and "giraffeFix" in GEO["savanna"]:
-        a = fix_giraffe(a)
+        a = fix_giraffe(a, GEO["savanna"]["giraffeFix"])
     return a
 
 
-def fix_giraffe(a):
+def fix_giraffe(a, fx):
     """The left giraffe was painted with two necks (one up, one grazing). Remove the upright
-    neck and head (and, in 4A, its party hat): paint the sky back in, then redraw the shoulder."""
-    fx = GEO["savanna"]["giraffeFix"]
-    m = dilate(poly(fx["remove"]), 5)
+    neck and head (and its party hat): paint the sky back in, then redraw the shoulder."""
+    H, W = a.shape[:2]
+    m = dilate(poly(fx["remove"], (H, W)), 5)
     x0, y0, x1, y1 = bbox(dilate(m, 30))
     # Behind the neck is plain sky and distant plain, so fill each row with the background colour
     # found at that height nearby (only light, sky-like pixels count — not giraffe or branches).
@@ -163,10 +163,11 @@ def drop_specks(m, min_area):
     return out
 
 
-def bbox(m, pad=0):
+def bbox(m, pad=0, shape=None):
+    hh, ww = shape or m.shape[:2]
     ys, xs = np.nonzero(m > 0.01)
-    x0, x1 = max(0, xs.min() - pad), min(W, xs.max() + 1 + pad)
-    y0, y1 = max(0, ys.min() - pad), min(H, ys.max() + 1 + pad)
+    x0, x1 = max(0, xs.min() - pad), min(ww, xs.max() + 1 + pad)
+    y0, y1 = max(0, ys.min() - pad), min(hh, ys.max() + 1 + pad)
     return [int(x0), int(y0), int(x1), int(y1)]
 
 
@@ -230,6 +231,10 @@ def step_base():
     b = cv2.resize(a2, (1600, round(1600 * H / W)), interpolation=cv2.INTER_AREA)
     b = cv2.GaussianBlur(b, (0, 0), 9)
     to_img(b).save(OUT / "2A-blur-1600.webp", "WEBP", quality=78)
+    # 3A pre-blurred: the focus pull when the binocular lenses open on the savanna
+    a3 = load("3A")
+    b3 = cv2.GaussianBlur(cv2.resize(a3, (1376, 768), interpolation=cv2.INTER_AREA), (0, 0), 6)
+    to_img(b3).save(OUT / "3A-blur.webp", "WEBP", quality=78)
     # Open Graph image: whole party scene at 1200x630
     a4 = load("4A")
     ch = round(W * 630 / 1200)
@@ -537,7 +542,116 @@ def step_party():
     print("party: done (%d pieces)" % len(party))
 
 
-STEPS = {"base": step_base, "jeep": step_jeep, "adam": step_adam, "party": step_party}
+def step_portrait():
+    """9:16 paintings for phones. P3 = the living savanna, P4 = the party invitation (a different
+    composition). Cut P4's party pieces and text out by colour within their boxes, and paint
+    them out of P4 to get a party-free base they can arrive on, one by one."""
+    G = GEO["portrait"]
+    PW, PH = G["size"]
+    p3, p4 = load_portrait("P3", PW, PH), load_portrait("P4", PW, PH)
+    if p3 is None or p4 is None:
+        print("portrait: P3/P4 not found, skipped")
+        return
+    hsv = cv2.cvtColor(p4, cv2.COLOR_RGB2HSV)
+    hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    golden = (hue > 16) & (hue < 52) & (sat > 0.22) & (val > 0.42)
+    mu = cv2.blur(val, (9, 9))
+    smooth_ = np.sqrt(np.maximum(cv2.blur(val * val, (9, 9)) - mu * mu, 0))   # local texture (std of brightness)
+    union = np.zeros((PH, PW), np.uint8)
+    pieces = {}
+
+    def boxm(b):
+        m = np.zeros((PH, PW), np.uint8)
+        m[b[1]:b[3], b[0]:b[2]] = 1
+        return m
+
+    def cut(id_, b, kind, ovals=None):
+        nonlocal union
+        inb = boxm(b)
+        if ovals:
+            # balloons: marked by hand as ovals (their colours overlap the sky and grass too much)
+            m = np.zeros((PH, PW), np.uint8)
+            for cx, cy, rx, ry in ovals:
+                cv2.ellipse(m, (cx, cy), (rx, ry), 0, 0, 360, 1, -1)
+                cv2.line(m, (cx, cy + ry), (cx, cy + ry + 6), 1, 4)          # the knot
+            m = dilate(m, 2)
+            alpha = feather(m, 1.2)
+            union = np.maximum(union, m)
+            x0, y0, x1, y1 = bbox(alpha, 2)
+            to_img(np.dstack([p4[y0:y1, x0:x1], alpha[y0:y1, x0:x1]])).save(OUT / f"pparty-{id_}.webp", "WEBP", quality=88, alpha_quality=90, method=6)
+            pieces[id_] = {"box": [x0, y0, x1, y1], "kind": kind}
+            return alpha
+        if kind == "text":
+            # dark brown lettering (and the olive leaf flourishes) on light sky
+            m = inb & (((val < 0.62) & (sat > 0.18)) | (val < 0.45))
+            m = close(m, 2)
+            m = drop_specks(m, 12)
+            m = dilate(m, 2)
+            alpha = feather(m, 0.8)
+        else:
+            colourful = (~golden) & (sat > 0.2) & (val > 0.25)
+            outline = val < 0.42
+            if kind == "bunting":
+                # orange flags share the sky's hue family but are far more saturated, and flat washes
+                orange = (hue >= 4) & (hue <= 26) & (sat > 0.55) & (val > 0.6)
+                m = inb & (colourful | orange)
+            else:
+                m = inb & (colourful | outline)
+            m = close(m, 5 if kind != "bunting" else 3)
+            m = fill_holes(m, 4000)
+            m = drop_specks(m, 30 if kind != "gift" else 60)
+            m = dilate(m, 2)
+            alpha = feather(m, 1.1)
+        union = np.maximum(union, m)
+        x0, y0, x1, y1 = bbox(alpha, 2, (PH, PW))
+        rgba = np.dstack([p4[y0:y1, x0:x1], alpha[y0:y1, x0:x1]])
+        to_img(rgba).save(OUT / f"pparty-{id_}.webp", "WEBP", quality=88, alpha_quality=90, method=6)
+        pieces[id_] = {"box": [x0, y0, x1, y1], "kind": kind}
+        return alpha
+
+    dbg = np.zeros((PH, PW), np.float32)
+    for k, b in G["text"].items():
+        dbg = np.maximum(dbg, cut(k, b, "text"))
+    for e in G["bunting"]:
+        dbg = np.maximum(dbg, cut(e["id"], e["box"], "bunting"))
+    for e in G["balloons"]:
+        dbg = np.maximum(dbg, cut(e["id"], e["box"], "balloon", e.get("ovals")))
+    for e in G["hats"]:
+        dbg = np.maximum(dbg, cut(e["id"], e["box"], "hat"))
+        pieces[e["id"]]["at"] = e["at"]
+    for e in G["gifts"]:
+        dbg = np.maximum(dbg, cut(e["id"], e["box"], "gift"))
+
+    # the party-free base: paint everything out (it is only seen briefly, under the reveals)
+    hole = dilate(union, 5)
+    base = cv2.inpaint((p4 * 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    base = p4 * (1 - feather(hole, 2)[..., None]) + base * feather(hole, 2)[..., None]
+    for name, img, q in (("P3", p3, 84), ("P4-noparty", base, 84)):
+        to_img(img).save(OUT / f"{name}-{PW}.webp", "WEBP", quality=q, method=6)
+    blur = cv2.GaussianBlur(cv2.resize(p3, (PW // 2, PH // 2), interpolation=cv2.INTER_AREA), (0, 0), 7)
+    to_img(blur).save(OUT / "P3-blur.webp", "WEBP", quality=78)
+    to_img(cv2.GaussianBlur(cv2.resize(p4, (54, 96), interpolation=cv2.INTER_AREA), (0, 0), 2)).save(OUT / "P4-tiny.webp", "WEBP", quality=70)
+    manifest["portrait"] = {"size": [PW, PH], "party": pieces}
+    o = p4.copy() * (1 - 0.55 * dbg[..., None]) + np.array([0, 0.4, 1], np.float32) * 0.55 * dbg[..., None]
+    to_img(o).resize((PW // 2, PH // 2)).save(DBG / "portrait_masks.png")
+    to_img(base).resize((PW // 2, PH // 2)).save(DBG / "portrait_noparty.png")
+    print("portrait: done (%d pieces)" % len(pieces))
+
+
+def load_portrait(stem, PW, PH):
+    p = find(stem)
+    if p is None:
+        return None
+    im = Image.open(p).convert("RGB")
+    if im.size != (PW, PH):
+        im = im.resize((PW, PH), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32) / 255.0
+    if stem == "P4" and "giraffeFix" in GEO["portrait"]:
+        a = fix_giraffe(a, GEO["portrait"]["giraffeFix"])
+    return a
+
+
+STEPS = {"base": step_base, "jeep": step_jeep, "adam": step_adam, "party": step_party, "portrait": step_portrait}
 
 if __name__ == "__main__":
     for p in ("1A", "2A", "3A", "4A"):

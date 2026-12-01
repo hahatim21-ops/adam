@@ -52,17 +52,26 @@ const videoMode = video.enabled && !(typeof location !== 'undefined' && new URLS
 export { videoMode };
 
 /* --------------------------------------------------------------- timeline */
-// Scene start times in seconds (~25.5 s with the videos, ~24.6 s with the painted jeep).
+// Scene start times in seconds (~20 s with the videos).
 export const scenes = videoMode
   ? {
       jeep: 0,          // 1. the jeep drives in (video)
       adam: 4.9,        // 2. Adam picks up the binoculars (video), then dives into them
-      binos: 9.25,      // 3. through the binoculars
-      savanna: 13.45,   // 4. the savanna comes alive
-      party: 17.6,      // 5. party time
-      end: 22.5,        // 6. details
+      binos: 9.25,      // 3. through the binoculars: two lenses open on the savanna, then fill the screen
+      savanna: 12.1,    // 4. the savanna comes alive
+      party: 15.3,      // 5. party time
+      end: 20.2,        // 6. details
     }
-  : { jeep: 0, adam: 5.2, binos: 8.4, savanna: 12.6, party: 16.8, end: 21.7 };
+  : { jeep: 0, adam: 5.2, binos: 8.4, savanna: 11.25, party: 14.45, end: 19.35 };
+
+// 3. Looking through the binoculars (seconds after scenes.binos). Dark screen with two lens
+// holes that open on the savanna, focus hunts and locks, then the lenses grow to fill the screen.
+export const lens = {
+  irisDur: 0.9,
+  focus: [[0, 1], [0.85, 1], [1.3, 0], [1.55, 0.5], [1.9, 0]],   // [seconds, blur]
+  expandAt: 2.0,
+  expandDur: 0.85,
+};
 
 export const jeepDrive = {
   start: 0.15,
@@ -93,7 +102,21 @@ export const binos = {
   inLensFade: [0.55, 0.8],  // fraction of the zoom when 3A fades in inside the right lens
 };
 
-// seconds after the party starts
+// Phones (9:16 paintings): the clean savanna dissolves into the party painting, then its pieces
+// arrive. Seconds after the party starts.
+export const portraitBeats = {
+  mixDur: 1.3,
+  bunting: 1.0,
+  balloons: 0.95,
+  hats: 1.3,
+  gifts: 1.8,
+  confetti: 2.2,
+  line1: 2.4,
+  wild: 3.4,
+  date: 3.95,
+};
+
+// Wide screens: seconds after the party starts
 export const partyBeats = {
   mixDur: 1.2,
   bunting: 0.5,
@@ -117,8 +140,9 @@ export const camera = {
     jeepRest: { x: 1376, y: 768, z: 1 },
     adam: { x: 1395, y: 560, z: 2.15 },
     binos: { x: 1376, y: 768, z: 1 },
-    savannaEntry: { x: 1090, y: 790, z: 2 },      // zoom is raised automatically if needed
-    savannaStart: { x: 1376, y: 740, z: 1.08 },   // reached ~3 s into the savanna
+    lensView: { x: 1170, y: 820, z: 1.6 },        // what the binocular lenses look at (the giraffes)
+    savannaEntry: { x: 1090, y: 790, z: 2 },
+    savannaStart: { x: 1376, y: 740, z: 1.08 },   // after the lenses fill the screen
     savannaEnd: { x: 1376, y: 768, z: 1 },
     party: { x: 1376, y: 768, z: 1 },
   },
@@ -132,9 +156,56 @@ export const camera = {
     savannaMid: { x: 1560, y: 768, z: 1 },         // …drifting to the rhino
     savannaEnd: { x: 1560, y: 768, z: 1 },
     party: { x: 1400, y: 768, z: 1 },
-    partyPan: { amp: 430, period: 15 },            // then the party scene pans gently left and right
-    textWidth: 0.9,                                // the invitation text spans 90% of the phone width…
-    textY: 0.2,                                    // …pinned 20% down the screen while the scene pans
+  },
+  // Phones use the 9:16 paintings (P3 / P4, 1116 x 2000). Points are in those paintings' pixels.
+  phone: {
+    lensView: { x: 430, y: 1190, zoom: 1.6 },     // through the lenses: the giraffes, close
+    savanna: { x: 560, y: 1080, zoom: 1.0 },      // then the whole scene (fills the screen)
+    savannaDrift: { x: 520, y: 1120, zoom: 1.06 },
+    party: { x: 558, y: 1000 },                   // the party painting, shown full width
+    partyWidth: 990,                              // painting pixels across the screen at the end
+  },
+};
+
+/* ------------------------------------------- living painting: phone versions */
+// Same idea as `life` below, for the 9:16 paintings: P3 (clean savanna) then P4 (party).
+const S = Math.sin;
+export const phoneLife = {
+  savanna: {
+    wind: { top: 1540, peak: 1720, amp: 3, calm: [[640, 1410, 1070, 1630]] },
+    handles: [
+      { kind: 'rotate', region: [280, 1000, 245, 72], pivot: [280, 1270], f: t => 0.6 * S(t * 1.2) },
+      { kind: 'rotate', region: [905, 1015, 210, 78], pivot: [1015, 1320], f: t => 0.5 * S(t * 1.05 + 2) },
+      { kind: 'move', region: [290, 1410, 130, 120], f: t => [0.8 * S(t * 3.2), -1.6 * Math.abs(S(t * 3.2))] },
+      { kind: 'rotate', region: [396, 1462, 22, 62], pivot: [388, 1398], f: t => 3 * S(t * 2.3) },
+      { kind: 'move', region: [100, 1445, 62, 60], f: t => [0.8 * S(t * 4.8 + 1), -2.2 * Math.abs(S(t * 4.8 + 1))] },
+      { kind: 'rotate', region: [154, 1462, 12, 32], pivot: [150, 1430], f: t => 4 * S(t * 3.4) },
+      { kind: 'move', region: [215, 1478, 52, 50], f: t => [0.6 * S(t * 5.3 + 2), -2 * Math.abs(S(t * 5.3 + 2))] },
+      { kind: 'rotate', region: [406, 1112, 30, 45], pivot: [395, 1172], f: t => 2 * S(t * 0.9) },
+      { kind: 'rotate', region: [441, 1152, 22, 36], pivot: [450, 1200], f: t => -1.8 * S(t * 0.75 + 1) },
+      { kind: 'rotate', region: [575, 1350, 40, 40], pivot: [615, 1336], f: t => -3 * (0.5 + 0.5 * S(t * 1.1)) },
+      { kind: 'rotate', region: [722, 1500, 40, 45], pivot: [725, 1560], f: t => -2 * S(t * 0.7) },
+      { kind: 'rotate', region: [836, 1488, 60, 70], pivot: [840, 1582], f: t => 1.2 * S(t * 0.6) },
+      { kind: 'rotate', region: [958, 1475, 40, 38], pivot: [955, 1530], f: t => 1.8 * S(t * 0.65 + 2) },
+      { kind: 'breathe', region: [900, 1560, 140, 55], pivot: [900, 1606], f: t => 1 + 0.012 * S(t * 1.9) },
+    ],
+  },
+  party: {
+    wind: { top: 1720, peak: 1860, amp: 3, calm: [[520, 1440, 1070, 1720]] },
+    handles: [
+      { kind: 'rotate', region: [360, 860, 210, 60], pivot: [370, 1190], f: t => 0.5 * S(t * 1.15) },
+      { kind: 'rotate', region: [990, 905, 120, 55], pivot: [990, 1160], f: t => 0.6 * S(t * 1.05 + 2) },
+      { kind: 'move', region: [225, 1290, 135, 120], f: t => [0.8 * S(t * 3.2), -1.6 * Math.abs(S(t * 3.2))] },
+      { kind: 'rotate', region: [346, 1362, 20, 50], pivot: [338, 1312], f: t => 3 * S(t * 2.3) },
+      { kind: 'move', region: [370, 1372, 60, 48], f: t => [0.8 * S(t * 4.8 + 1), -2.2 * Math.abs(S(t * 4.8 + 1))] },
+      { kind: 'move', region: [520, 1365, 85, 65], f: t => [0.6 * S(t * 3.2 + 1.6), -1.6 * Math.abs(S(t * 3.2 + 1.6))] },
+      { kind: 'rotate', region: [505, 975, 25, 35], pivot: [535, 1040], f: t => -1.6 * S(t * 0.75 + 1) },
+      { kind: 'rotate', region: [494, 1170, 22, 34], pivot: [485, 1120], f: t => -3 * (0.5 + 0.5 * S(t * 0.8)) },
+      { kind: 'rotate', region: [670, 1268, 36, 36], pivot: [705, 1260], f: t => -3 * (0.5 + 0.5 * S(t * 1.1)) },
+      { kind: 'rotate', region: [596, 1552, 32, 38], pivot: [598, 1602], f: t => -2 * S(t * 0.7) },
+      { kind: 'rotate', region: [770, 1537, 52, 60], pivot: [770, 1622], f: t => 1.2 * S(t * 0.6) + 3 * pulse(t + 2, 8, 0.28) },
+      { kind: 'rotate', region: [985, 1582, 33, 38], pivot: [985, 1632], f: t => 1.8 * S(t * 0.65 + 2) },
+    ],
   },
 };
 

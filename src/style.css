@@ -45,6 +45,17 @@ button { font: inherit; color: inherit; }
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 .dark { position: absolute; inset: 0; background: #120c08; opacity: 0; pointer-events: none; }
 
+/* binocular lens veil (scene 3) */
+.lens-veil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+
+/* phones: scenes 3–5 on the 9:16 paintings */
+.pscene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.pimg { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.pfill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.pglow { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(60% 45% at 50% 45%, rgba(255, 238, 196, .95), rgba(255, 222, 150, .5) 50%, rgba(255, 222, 150, 0) 80%); }
+.pconfetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
 /* scenes 1–2 as video (portrait clips) */
 .vids { position: absolute; inset: 0; overflow: hidden; background: #efe4cf; }
 .vids-sides { position: absolute; inset: -40px; display: none; }

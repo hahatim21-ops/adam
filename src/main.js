@@ -5,7 +5,8 @@ import { createVideos } from './scenes/videos.js';
 import { measure, apply, view } from './stage.js';
 import { progress } from './util.js';
 import { createJeep, jeepX } from './scenes/jeep.js';
-import { createBinos } from './scenes/binos.js';
+import { createLens } from './scenes/lens.js';
+import { createPortrait } from './scenes/portrait.js';
 import { createSavanna } from './scenes/savanna.js';
 import { createAudio } from './audio.js';
 import { fillDetails } from './details.js';
@@ -28,8 +29,13 @@ scrollTo(0, 0);
 /* ---------------- preload everything, with paw prints filling in ---------------- */
 const PAINTED_JEEP = ['1A', '1A-plate', 'jeep-body', 'wheel-rear', 'wheel-front', 'adam-patch', 'adam-bino',
   ...(manifest.adam.has1B && manifest.adam.lift1B ? ['adam-1b'] : [])];
-const NAMES = [...(videoMode ? [] : PAINTED_JEEP), '2A', '3A', '4A-noparty', ...Object.keys(manifest.party).map((k) => 'party-' + k)];
-const EXTRA = ['img/2A-blur-1600.webp', 'img/1A-tiny.webp', 'img/2A-tiny.webp', 'img/4A-tiny.webp'];
+// Phones (portrait screens) use the 9:16 paintings for the savanna and party; wide screens the 16:9 ones.
+const PHONE = view.portrait && !!manifest.portrait;
+const LIST = PHONE
+  ? [['P3', 'img/P3-1116.webp'], ['P4-noparty', 'img/P4-noparty-1116.webp'], ['img/P3-blur.webp', 'img/P3-blur.webp'], ['img/P4-tiny.webp', 'img/P4-tiny.webp'],
+     ...Object.keys(manifest.portrait.party).map((k) => ['pparty-' + k, `img/pparty-${k}.webp`])]
+  : [...[...(videoMode ? [] : PAINTED_JEEP), '3A', '4A-noparty', ...Object.keys(manifest.party).map((k) => 'party-' + k)].map((n) => [n, url(n)]),
+     ['img/3A-blur.webp', 'img/3A-blur.webp'], ['img/4A-tiny.webp', 'img/4A-tiny.webp'], ...(videoMode ? [] : [['img/1A-tiny.webp', 'img/1A-tiny.webp']])];
 // videos are downloaded completely before the film starts, so they never pause to buffer
 const VIDEOS = videoMode ? Object.values(video.clips).flatMap((c) => [c.src, c.bg]) : [];
 const images = {};
@@ -37,7 +43,7 @@ const blobs = {};
 const paws = [...document.querySelectorAll('.paw')];
 
 async function preload() {
-  const list = [...NAMES.map((n) => [n, url(n)]), ...EXTRA.map((u) => [u, u])];
+  const list = LIST;
   const total = list.length + VIDEOS.length * 3;              // videos count extra: they're the big files
   let done = 0;
   const tick = (n = 1) => {
@@ -63,10 +69,10 @@ async function preload() {
 }
 
 /* ---------------- build ---------------- */
-let jeep, vids, binos, savanna, tl, endedAt = null;
+let jeep, vids, lensVeil, savanna, portrait, tl, endedAt = null;
 const audio = createAudio();
 const dark = $('#dark');
-const backs = { s1: $('#bg1'), s2: $('#bg2'), s3: $('#bg3') };
+const backs = { s1: $('#bg1'), s3: $('#bg3') };
 
 function clock() {
   if (!tl) return 0;
@@ -77,14 +83,13 @@ function clock() {
 function render() {
   const t = clock();
   const playing = !!tl && tl.isActive();
-  const s = t < scenes.binos ? 1 : t < scenes.savanna ? 2 : 3;
-  const cam = s === 1 ? (videoMode ? binos.camera(scenes.binos) : jeep.camera(t)) : s === 2 ? binos.camera(t) : savanna.camera(t);
-  const r = apply(worldEl, cam);
+  // 1 = jeep/Adam, 3 = through the binoculars, the savanna and the party
+  const s = t < scenes.binos ? 1 : 3;
+  let r = null;
+  if (!PHONE || (s === 1 && jeep)) r = apply(worldEl, s === 1 && jeep ? jeep.camera(t) : savanna ? savanna.camera(t) : { x: 1376, y: 768, z: 1 });
   if (jeep) jeep.root.style.visibility = s === 1 ? 'visible' : 'hidden';
-  binos.root.style.visibility = s === 2 ? 'visible' : 'hidden';
-  savanna.root.style.visibility = s === 3 ? 'visible' : 'hidden';
+  if (savanna) savanna.root.style.visibility = s === 3 ? 'visible' : 'hidden';
   backs.s1.style.opacity = s === 1 && !videoMode ? 1 : 0;
-  backs.s2.style.opacity = s === 2 ? 1 : 0;
   backs.s3.style.opacity = s === 3 ? 1 : 0;
   if (vids) vids.render(t, playing);                     // also pauses the videos outside their scenes
   if (s === 1) {
@@ -92,8 +97,10 @@ function render() {
       jeep.render(t, r);
       jeep.finalCanvas.style.opacity = progress(t, jeepDrive.crossfadeAt, jeepDrive.crossfadeDur).toFixed(3);
     }
-  } else if (s === 2) binos.render(t);
+  } else if (portrait) portrait.render(t);
   else savanna.render(t, r);
+  if (portrait && s === 1) portrait.render(t);           // keeps it hidden before its scene
+  lensVeil.render(t);
   // dive into the binoculars goes dark for a beat; the iris then takes over
   const diveEnd = videoMode ? video.dive.at + video.dive.dur : adamLift.diveAt + adamLift.diveDur;
   dark.style.opacity = s === 1 ? progress(t, diveEnd - 0.32, 0.32).toFixed(3) : 0;
@@ -154,8 +161,11 @@ async function boot() {
   const ctx = { world: worldEl, url, images, texWidth, reduced: REDUCED };
   if (videoMode) vids = createVideos({ stageEl, blobs });
   else jeep = createJeep(ctx);
-  binos = createBinos(ctx);
-  savanna = createSavanna(ctx);
+  if (PHONE) {
+    portrait = createPortrait({ stageEl, images, reduced: REDUCED });
+    backs.s3.style.backgroundImage = 'url(img/P4-tiny.webp)';
+  } else savanna = createSavanna(ctx);
+  lensVeil = createLens({ stageEl });
   buildTimeline();
   gsap.ticker.add(render);
   render();

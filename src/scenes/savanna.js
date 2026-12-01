@@ -1,9 +1,10 @@
 // Scenes 4 & 5: the savanna comes alive, then the party arrives piece by piece.
 // Everything here is a pure function of time, so scrubbing, skipping and replays all agree.
-import { manifest, geometry, life, partyBeats as PB, scenes } from '../config.js';
+import { manifest, geometry, life, partyBeats as PB, scenes, lens as LENS } from '../config.js';
 import { el, ease, progress, smooth, rng, lerpCam } from '../util.js';
-import { cams, view, savannaEntryCam } from '../stage.js';
+import { cams, view } from '../stage.js';
 import { Warp, displacement } from '../gl/warp.js';
+import { lensBlur, lensSway } from './lens.js';
 
 const [W, H] = geometry.size;
 const P = manifest.party;
@@ -16,6 +17,10 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
   const warp = new Warp(canvas, { size: geometry.size, texWidth })
     .texture(0, images['3A'])
     .texture(1, images['4A-noparty']);
+  // pre-blurred copy for the binocular focus pull (no live blur filters)
+  const blurImg = el('img', 'layer', root);
+  blurImg.src = 'img/3A-blur.webp';
+  blurImg.alt = '';
 
   /* ---------- sky life ---------- */
   const [sx, sy] = geometry.savanna.sun;
@@ -105,7 +110,7 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
   });
 
   const lifeHandles = (t) => {
-    const amp = smooth(scenes.savanna, scenes.savanna + 1.3, t);
+    const amp = smooth(scenes.binos, scenes.binos + 1.3, t);
     return life.handles.map((h) => {
       const v = h.f(t);
       const amount = h.kind === 'move' ? [v[0] * amp, v[1] * amp] : h.kind === 'breathe' ? 1 + (v - 1) * amp : v * amp;
@@ -118,10 +123,11 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
     root,
     camera(t) {
       const c = cams();
-      const pull = 2.5;                                    // pull back from the giraffes
-      const a = scenes.savanna + pull;
+      // through the lenses we look at the giraffes; as the lenses open up we pull back to the scene
+      const pullFrom = scenes.binos + LENS.expandAt - 0.2, pull = LENS.expandDur + 1.3;
+      const a = pullFrom + pull;
       let cam;
-      if (t < a) cam = lerpCam(savannaEntryCam(), c.savannaStart, ease('power2.inOut')(progress(t, scenes.savanna, pull)));
+      if (t < a) cam = lerpCam(c.lensView || c.savannaStart, c.savannaStart, ease('power2.inOut')(progress(t, pullFrom, pull)));
       else {
         // then drift gently (phones: from the elephants towards the giraffes and rhino)
         const k = ease('sine.inOut')(progress(t, a, scenes.party + 1 - a));
@@ -133,7 +139,8 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
         const w = smooth(ta, ta + 1.6, t);
         cam = { ...cam, x: cam.x + c.partyPan.amp * Math.sin((2 * Math.PI * (t - ta)) / c.partyPan.period) * w };
       }
-      return cam;
+      const sw = lensSway(t);                // hand-held while looking through the binoculars
+      return { ...cam, x: cam.x - sw.x * 2, y: cam.y - sw.y * 2 };
     },
     render(t, r) {
       // Phones: keep the invitation text pinned near the top, sized to the screen, while the scene pans
@@ -150,6 +157,7 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
       const handles = lifeHandles(t);
       const mix = ease('sine.inOut')(progress(t, tp, PB.mixDur));
       warp.render({ mix, time: t, handles, wind: life.wind });
+      blurImg.style.opacity = lensBlur(t).toFixed(3);
 
       // sun, clouds, birds, butterflies, motes
       sun.style.opacity = (0.55 + 0.25 * Math.sin(t * 1.1)).toFixed(3);
