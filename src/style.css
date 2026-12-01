@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; }
 }
 .backdrop {
   position: absolute; inset: -60px; opacity: 0; transition: opacity .8s ease;
-  background: var(--img) center / cover no-repeat;
+  background-position: center; background-size: cover; background-repeat: no-repeat;   /* image set inline in index.html */
 }
 .backdrop::after { content: ""; position: absolute; inset: 0; background: var(--paper), rgba(250, 246, 238, .45); }
 .world { position: absolute; left: 0; top: 0; width: 2752px; height: 1536px; transform-origin: 0 0; will-change: transform; }

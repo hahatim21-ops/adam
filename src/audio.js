@@ -16,11 +16,11 @@ export function createAudio() {
 
   const make = (key, loop) => {
     const a = new Audio();
+    a.ok = !!cfg[key].src && cfg[key].volume !== 0 && !(key === 'engine' && videoMode);
     a.preload = 'auto';
     a.loop = loop;
-    a.src = cfg[key].src;
+    if (a.ok) a.src = cfg[key].src;                      // unused/absent tracks are never requested
     a.volume = 0;
-    a.ok = !!cfg[key].src && cfg[key].volume !== 0;
     a.addEventListener('error', () => { a.ok = false; });
     return a;
   };

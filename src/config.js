@@ -188,7 +188,7 @@ function walk(t) {
 // `at` = timeline second the track starts; the music dips under the videos' sound.
 export const audio = {
   music: { src: 'audio/music.mp3', volume: 0.55, underVideos: 0.3 },
-  ambience: { src: 'audio/ambience.mp3', volume: 0.35 },
+  ambience: { src: '', volume: 0.35 },                       // e.g. 'audio/ambience.mp3' if you add one
   engine: { src: 'audio/engine.mp3', volume: 0.6 },          // painted-jeep version only
   drive: { src: 'audio/drive.mp3', volume: 0.85, at: 0 },
   family: { src: 'audio/family.mp3', volume: 0.7, at: 4.8 },
