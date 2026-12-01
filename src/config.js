@@ -140,8 +140,8 @@ export const phoneParty = {
     { use: 'buntR', center: [830, 1130], scale: 1.0 },
   ],
   gifts: [
-    { use: 'giftL', center: [330, 1770], scale: 1.0 },
-    { use: 'giftR', center: [640, 1800], scale: 1.0 },
+    { use: 'giftL', center: [300, 1690], scale: 1.1 },
+    { use: 'giftR', center: [610, 1715], scale: 1.1 },
   ],
 };
 
