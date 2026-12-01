@@ -1,7 +1,8 @@
-// Phones (9:16): scenes 3–5 on the portrait paintings. P3 is the living savanna; at party time it
-// dissolves (with a golden glow) into the party painting P4, and P4's balloons, bunting, hats,
-// gifts and text then arrive one by one. Pure function of time, like the other scenes.
-import { manifest, geometry, phoneLife, portraitBeats as PB, scenes, lens as LENS, camera as CAM } from '../config.js';
+// Phones (9:16): scenes 3–5 on one portrait painting (P3, the plain savanna). The animals move
+// (soft warp, no cut-outs), and at party time balloons, bunting, party hats, gifts and the
+// invitation text arrive on that same painting. The pieces were cut from the 9:16 party
+// painting and are placed by `phoneParty` in config.js. Pure function of time.
+import { manifest, geometry, phoneLife, phoneParty as PP, portraitBeats as PB, scenes, lens as LENS, camera as CAM } from '../config.js';
 import { el, ease, progress, smooth, rng, clamp, lerp } from '../util.js';
 import { Warp, displacement } from '../gl/warp.js';
 import { lensBlur, lensSway } from './lens.js';
@@ -18,8 +19,8 @@ export function createPortrait({ stageEl, images, reduced }) {
 
   const canvas = el('canvas', 'pfill', img);
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'A watercolour savanna with elephants, giraffes, a rhino and lions, ready for a party');
-  const warp = new Warp(canvas, { size: [PW, PH], texWidth: PW }).texture(0, images.P3).texture(1, images['P4-noparty']);
+  canvas.setAttribute('aria-label', 'A watercolour savanna with elephants, giraffes, a rhino and lions');
+  const warp = new Warp(canvas, { size: [PW, PH], texWidth: PW }).texture(0, images.P3);
   const blur = el('img', 'pfill', img);
   blur.src = 'img/P3-blur.webp';
   blur.alt = '';
@@ -34,36 +35,43 @@ export function createPortrait({ stageEl, images, reduced }) {
   });
   const motes = Array.from({ length: 16 }, () => ({ e: el('i', 'mote', img), x: 150 + R() * 820, y: 700 + R() * 900, v: 5 + R() * 8, ph: R() * 10, s: 4 + R() * 6 }));
 
-  // party pieces cut from P4
-  const piece = (id, parent = img) => {
-    const e = el('img', 'sprite party', parent, MP[id].box);
-    e.src = `img/pparty-${id}.webp`;
+  // party pieces, placed on this painting
+  const place = (spec, parent = img) => {
+    const [x0, y0, x1, y1] = MP[spec.use].box;
+    const k = spec.scale || 1, w = (x1 - x0) * k, h = (y1 - y0) * k;
+    let box;
+    if (spec.at) {                                     // put the hat's measured brim on the head
+      const [bx, by] = MP[spec.use].brim || [(x0 + x1) / 2, y1 - 4];
+      const left = spec.at[0] - (bx - x0) * k, top = spec.at[1] - (by - y0) * k + 3 * k;
+      box = [left, top, left + w, top + h];
+    } else box = [spec.center[0] - w / 2, spec.center[1] - h / 2, spec.center[0] + w / 2, spec.center[1] + h / 2];
+    const e = el('img', 'sprite party', parent, box);
+    e.src = `img/pparty-${spec.use}.webp`;
     e.alt = '';
-    return { id, e, ...MP[id] };
+    return { e, box, at: spec.at };
   };
-  const bunting = G.bunting.map((b) => piece(b.id));
-  const balloons = G.balloons.map((b) => piece(b.id));
-  const hats = G.hats.map((h) => piece(h.id));
-  const gifts = G.gifts.map((g) => piece(g.id));
+  const bunting = PP.bunting.map((s) => place(s));
+  const balloons = PP.balloons.map((s) => place(s));
+  const hats = PP.hats.map((s) => place(s));
+  const gifts = PP.gifts.map((s) => place(s));
   const textLayer = el('div', 'pfill', img);
-  const text = { line1: piece('line1', textLayer), wild: piece('wild', textLayer), date: piece('date', textLayer) };
+  const tb = ['line1', 'wild', 'date'].map((k) => MP[k].box);
+  const tc = [(Math.min(...tb.map((b) => b[0])) + Math.max(...tb.map((b) => b[2]))) / 2, (Math.min(...tb.map((b) => b[1])) + Math.max(...tb.map((b) => b[3]))) / 2];
+  const T = PP.text;
+  const textPiece = (k) => place({ use: k, scale: T.scale, center: [T.center[0] + (((MP[k].box[0] + MP[k].box[2]) / 2) - tc[0]) * T.scale, T.center[1] + (((MP[k].box[1] + MP[k].box[3]) / 2) - tc[1]) * T.scale] }, textLayer);
+  const text = { line1: textPiece('line1'), wild: textPiece('wild'), date: textPiece('date') };
   text.line1.e.alt = "Come celebrate Adam's";
   text.wild.e.alt = 'WILD ONE';
   text.date.e.alt = '20th April 2027';
   for (const b of bunting) b.e.style.transformOrigin = '50% 0';
   for (const b of balloons) b.e.style.transformOrigin = '50% 100%';
-  for (const h of hats) {
-    const [x0, y0, x1, y1] = h.box;
-    h.origin = [(x0 + x1) / 2, y1 - 4];
-    h.e.style.transformOrigin = `${h.origin[0] - x0}px ${h.origin[1] - y0}px`;
-  }
+  for (const h of hats) h.e.style.transformOrigin = '50% 100%';
 
-  // sparkles (in painting pixels) and confetti (screen)
+  // sparkles (painting pixels) and confetti (screen)
   const sparkLayer = el('div', 'pfill', img);
   const SP = rng(5);
-  const bursts = hats.map((h, i) => ({ t: scenes.party + PB.hats + i * 0.13 + 0.18, x: h.at[0], y: h.at[1] - 20, n: 8, big: 0.6 }));
-  for (let k = 0; k < 14; k++) bursts.push({ t: scenes.party + PB.mixDur * 0.35 + k * 0.05, x: 120 + SP() * 880, y: 700 + SP() * 1000, n: 3, big: 0.7 });
-  const targets = [...hats.map((h) => [h.at[0], h.at[1] - 20]), [130, 1060], [1010, 1300], [100, 1500]];
+  const bursts = hats.map((h, i) => ({ t: scenes.party + PB.hats + i * 0.13 + 0.18, x: h.at[0], y: h.at[1] - 25, n: 8, big: 0.6 }));
+  const targets = [...hats.map((h) => [h.at[0], h.at[1] - 25]), ...balloons.map((b) => [(b.box[0] + b.box[2]) / 2, b.box[1] + 40])];
   for (let k = 0; k < 40; k++) bursts.push({ t: scenes.end + 0.8 + k * 1.9, x: targets[k % targets.length][0], y: targets[k % targets.length][1], n: 6, big: 0.5 });
   const sparks = [];
   for (const b of bursts) for (let i = 0; i < b.n; i++) {
@@ -73,7 +81,6 @@ export function createPortrait({ stageEl, images, reduced }) {
   const sparkPool = Array.from({ length: 48 }, () => el('i', 'spark', sparkLayer));
   if (reduced) sparkLayer.style.display = 'none';
 
-  const glow = el('div', 'pglow', layer);                      // the golden "magic" flash
   const confLayer = el('div', 'pconfetti', layer);
   const CF = rng(77);
   const colors = ['#D4A359', '#6B8E6B', '#C9805E', '#E8C385', '#8FB08A', '#B5694B', '#89AFC9', '#E39B8B'];
@@ -84,7 +91,7 @@ export function createPortrait({ stageEl, images, reduced }) {
     return { e, x: CF(), y: -0.1 - CF() * 0.25, vx: (CF() - 0.5) * 120, vy: 200 + CF() * 160, spin: (CF() - 0.5) * 900, sway: 15 + CF() * 25, ph: CF() * 6, delay: CF() * 0.5 };
   });
 
-  /* ---------- camera: the painting fills the phone; at the end it shows the party painting's full width ---------- */
+  /* ---------- camera: the painting always fills the phone screen ---------- */
   const C = CAM.phone;
   const L3 = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), zoom: lerp(a.zoom, b.zoom, k) });
   function camera(t, vw, vh) {
@@ -94,14 +101,11 @@ export function createPortrait({ stageEl, images, reduced }) {
     if (t < pullFrom) f = C.lensView;
     else if (t < pullFrom + pull) f = L3(C.lensView, C.savanna, ease('power2.inOut')(progress(t, pullFrom, pull)));
     else f = L3(C.savanna, C.savannaDrift, ease('sine.inOut')(progress(t, pullFrom + pull, scenes.party + 0.5 - (pullFrom + pull))));
-    let s = sC * f.zoom, x = f.x, y = f.y;
-    const pk = ease('power2.inOut')(progress(t, scenes.party + 0.1, 1.6));
-    s = lerp(s, Math.min(sC, vw / C.partyWidth), pk);
-    x = lerp(x, C.party.x, pk);
-    y = lerp(y, C.party.y, pk);
+    f = L3(f, C.party, ease('power2.inOut')(progress(t, scenes.party - 0.2, 1.4)));
+    const s = sC * f.zoom;
     const hw = vw / (2 * s), hh = vh / (2 * s);
-    x = PW * s >= vw ? clamp(x, hw, PW - hw) : PW / 2;
-    y = PH * s >= vh ? clamp(y, hh, PH - hh) : PH / 2;
+    const x = PW * s >= vw ? clamp(f.x, hw, PW - hw) : PW / 2;
+    const y = PH * s >= vh ? clamp(f.y, hh, PH - hh) : PH / 2;
     return { x, y, s };
   }
 
@@ -123,42 +127,38 @@ export function createPortrait({ stageEl, images, reduced }) {
       const sw = lensSway(t);
       img.style.transform = `translate3d(${(vw / 2 - c.x * c.s + sw.x).toFixed(2)}px,${(vh / 2 - c.y * c.s + sw.y).toFixed(2)}px,0) scale(${c.s.toFixed(5)}) rotate(${sw.r.toFixed(3)}deg)`;
 
-      // the painting: P3 comes alive, then dissolves into the party painting
-      const mix = ease('sine.inOut')(progress(t, tp, PB.mixDur));
-      const a3 = smooth(scenes.binos, scenes.binos + 1.3, t) * (1 - smooth(tp, tp + 0.7, t));
-      const a4 = smooth(tp + 0.9, tp + 2.0, t);
-      const h4 = handlesAt(phoneLife.party, t, a4);
-      warp.render({ mix, time: t, handles: [...handlesAt(phoneLife.savanna, t, a3), ...h4], wind: mix < 0.5 ? phoneLife.savanna.wind : phoneLife.party.wind });
+      // the living painting
+      const handles = handlesAt(phoneLife.savanna, t, reduced ? 0 : smooth(scenes.binos, scenes.binos + 1.3, t));
+      warp.render({ time: t, handles, wind: phoneLife.savanna.wind });
       blur.style.opacity = lensBlur(t).toFixed(3);
-      glow.style.opacity = reduced ? 0 : (0.85 * Math.sin(Math.PI * progress(t, tp - 0.1, PB.mixDur + 0.2))).toFixed(3);
 
       // sun, birds, motes
-      const sx = lerp(G.sunP3[0], G.sunP4[0], mix), sy = lerp(G.sunP3[1], G.sunP4[1], mix);
+      const [sx, sy] = G.sunP3;
       sun.style.transform = `translate3d(${sx - 170}px,${sy - 170}px,0) scale(${1 + 0.06 * Math.sin(t * 0.8)})`;
       sun.style.opacity = (0.55 + 0.25 * Math.sin(t * 1.1)).toFixed(3);
       const flock = ((t * 70) % 1700) - 300;
-      for (const b of birds) b.e.style.transform = `translate3d(${flock + b.dx}px,${420 + b.dy + 10 * Math.sin(t * 0.7 + b.ph)}px,0) scaleY(${0.55 + 0.45 * Math.cos(t * 9 + b.ph)})`;
+      for (const b of birds) b.e.style.transform = `translate3d(${flock + b.dx}px,${820 + b.dy + 10 * Math.sin(t * 0.7 + b.ph)}px,0) scaleY(${0.55 + 0.45 * Math.cos(t * 9 + b.ph)})`;
       for (const m of motes) {
         m.e.style.transform = `translate3d(${m.x + 14 * Math.sin(t * 0.4 + m.ph)}px,${m.y - ((m.v * t) % 200)}px,0)`;
         m.e.style.opacity = (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.ph))).toFixed(3);
         m.e.style.width = m.e.style.height = m.s + 'px';
       }
 
-      // party pieces
+      // party pieces arrive on the same painting
       bunting.forEach((b, i) => {
         const p = progress(t, tp + PB.bunting + i * 0.3, 0.9);
         b.e.style.opacity = p > 0 ? 1 : 0;
         b.e.style.clipPath = `inset(-20% ${(100 * (1 - ease('power2.out')(p))).toFixed(2)}% -20% -2%)`;
-        b.e.style.transform = `translate3d(0,${-14 * (1 - ease('back.out(1.6)')(p))}px,0) rotate(${(p >= 1 ? 0.5 * Math.sin(t * 1.4 + i * 2) : 0).toFixed(3)}deg)`;
+        b.e.style.transform = `translate3d(0,${-14 * (1 - ease('back.out(1.6)')(p))}px,0) rotate(${(p >= 1 ? 0.8 * Math.sin(t * 1.4 + i * 2) : 0).toFixed(3)}deg)`;
       });
       balloons.forEach((b, i) => {
         const p = progress(t, tp + PB.balloons + i * 0.2, 1.1);
         b.e.style.opacity = Math.min(1, p * 4).toFixed(3);
-        b.e.style.transform = `translate3d(0,${180 * (1 - ease('back.out(1.2)')(p)) + (p >= 1 ? 5 * Math.sin(t * 1.6 + i * 1.7) : 0)}px,0) rotate(${(p >= 1 ? 1.2 * Math.sin(t * 1.2 + i) : 0).toFixed(3)}deg)`;
+        b.e.style.transform = `translate3d(0,${220 * (1 - ease('back.out(1.2)')(p)) + (p >= 1 ? 6 * Math.sin(t * 1.6 + i * 1.7) : 0)}px,0) rotate(${(p >= 1 ? 1.5 * Math.sin(t * 1.2 + i) : 0).toFixed(3)}deg)`;
       });
       hats.forEach((h, i) => {
         const p = progress(t, tp + PB.hats + i * 0.13, 0.5);
-        const d = displacement(h.origin[0], h.origin[1], h4);
+        const d = displacement(h.at[0], h.at[1], handles);           // hats ride along with the heads
         h.e.style.opacity = p > 0 ? 1 : 0;
         h.e.style.transform = `translate3d(${d.dx}px,${d.dy}px,0) rotate(${d.rot}deg) scale(${ease('back.out(3)')(p)})`;
       });

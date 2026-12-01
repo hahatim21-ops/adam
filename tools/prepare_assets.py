@@ -577,8 +577,21 @@ def step_portrait():
             m = dilate(m, 2)
             alpha = feather(m, 1.2)
             union = np.maximum(union, m)
-            x0, y0, x1, y1 = bbox(alpha, 2)
-            to_img(np.dstack([p4[y0:y1, x0:x1], alpha[y0:y1, x0:x1]])).save(OUT / f"pparty-{id_}.webp", "WEBP", quality=88, alpha_quality=90, method=6)
+            # draw strings gathering below the cluster, so the balloons can float anywhere
+            strings = np.zeros((PH, PW), np.float32)
+            mx = sum(o[0] for o in ovals) / len(ovals)
+            bottom = max(o[1] + o[3] for o in ovals) + 150
+            for cx, cy, rx, ry in ovals:
+                a, b = (cx, cy + ry + 6), (int(mx + (cx - mx) * 0.2), bottom)
+                mid = (int((a[0] + b[0]) / 2 + (cx - mx) * 0.15 + 6), int((a[1] + b[1]) / 2))
+                cv2.polylines(strings, [np.array([a, mid, b], np.int32)], False, 1.0, 2, cv2.LINE_AA)
+            strings = np.clip(strings, 0, 1) * (1 - alpha) * 0.85
+            colour = np.array([0.42, 0.33, 0.27], np.float32)
+            rgb = p4 * alpha[..., None] + colour * strings[..., None]
+            tot = np.clip(alpha + strings, 0, 1)
+            rgb = rgb / np.maximum(tot, 1e-4)[..., None]
+            x0, y0, x1, y1 = bbox(tot, 2)
+            to_img(np.dstack([rgb[y0:y1, x0:x1], tot[y0:y1, x0:x1]])).save(OUT / f"pparty-{id_}.webp", "WEBP", quality=88, alpha_quality=90, method=6)
             pieces[id_] = {"box": [x0, y0, x1, y1], "kind": kind}
             return alpha
         if kind == "text":
@@ -617,8 +630,17 @@ def step_portrait():
     for e in G["balloons"]:
         dbg = np.maximum(dbg, cut(e["id"], e["box"], "balloon", e.get("ovals")))
     for e in G["hats"]:
-        dbg = np.maximum(dbg, cut(e["id"], e["box"], "hat"))
+        al = cut(e["id"], e["box"], "hat")
+        dbg = np.maximum(dbg, al)
         pieces[e["id"]]["at"] = e["at"]
+        # where the brim really is (the widest solid row near the bottom), so the hat can sit on a head
+        x0, y0, x1, y1 = pieces[e["id"]]["box"]
+        sub = al[y0:y1, x0:x1] > 0.5
+        widths = sub.sum(1)
+        rows = np.flatnonzero(widths >= 0.55 * widths.max())
+        by = int(rows.max())
+        bx = float(np.flatnonzero(sub[by]).mean())
+        pieces[e["id"]]["brim"] = [round(x0 + bx, 1), y0 + by]
     for e in G["gifts"]:
         dbg = np.maximum(dbg, cut(e["id"], e["box"], "gift"))
 

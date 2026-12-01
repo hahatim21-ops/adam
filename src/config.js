@@ -105,15 +105,44 @@ export const binos = {
 // Phones (9:16 paintings): the clean savanna dissolves into the party painting, then its pieces
 // arrive. Seconds after the party starts.
 export const portraitBeats = {
-  mixDur: 1.3,
-  bunting: 1.0,
-  balloons: 0.95,
-  hats: 1.3,
-  gifts: 1.8,
-  confetti: 2.2,
-  line1: 2.4,
-  wild: 3.4,
-  date: 3.95,
+  bunting: 0.35,
+  balloons: 0.3,
+  hats: 0.7,
+  gifts: 1.2,
+  confetti: 1.6,
+  line1: 1.8,
+  wild: 2.85,
+  date: 3.4,
+};
+
+// Phones: the party pieces (cut from the 9:16 party painting) placed onto the plain savanna
+// painting. Points are in its pixels (1116 x 2000): `at` = where a hat's brim sits on a head,
+// `center` = where a piece's centre goes; `scale` resizes it.
+export const phoneParty = {
+  text: { center: [580, 400], scale: 0.9 },
+  hats: [
+    { use: 'hat1', at: [362, 1302], scale: 1.0 },    // mum elephant
+    { use: 'hat2', at: [137, 1392], scale: 1.1 },    // baby elephant
+    { use: 'hat3', at: [232, 1434], scale: 0.95 },   // baby elephant
+    { use: 'hat5', at: [416, 1090], scale: 0.62 },   // giraffe
+    { use: 'hat5', at: [444, 1136], scale: 0.55 },   // giraffe
+    { use: 'hat6', at: [722, 1468], scale: 1.0 },    // lioness
+    { use: 'hat7', at: [822, 1434], scale: 1.0 },    // lion
+    { use: 'hat8', at: [948, 1450], scale: 1.0 },    // lioness
+  ],
+  balloons: [
+    { use: 'balS', center: [150, 1215], scale: 1.0 },
+    { use: 'balR', center: [975, 1272], scale: 1.0 },
+    { use: 'balL', center: [165, 1690], scale: 1.0 },
+  ],
+  bunting: [
+    { use: 'buntL', center: [175, 1095], scale: 1.0 },
+    { use: 'buntR', center: [830, 1130], scale: 1.0 },
+  ],
+  gifts: [
+    { use: 'giftL', center: [330, 1770], scale: 1.0 },
+    { use: 'giftR', center: [640, 1800], scale: 1.0 },
+  ],
 };
 
 // Wide screens: seconds after the party starts
@@ -162,8 +191,7 @@ export const camera = {
     lensView: { x: 430, y: 1190, zoom: 1.6 },     // through the lenses: the giraffes, close
     savanna: { x: 560, y: 1080, zoom: 1.0 },      // then the whole scene (fills the screen)
     savannaDrift: { x: 520, y: 1120, zoom: 1.06 },
-    party: { x: 558, y: 1000 },                   // the party painting, shown full width
-    partyWidth: 990,                              // painting pixels across the screen at the end
+    party: { x: 558, y: 1000, zoom: 1.0 },        // the whole painting, filling the screen
   },
 };
 
@@ -172,42 +200,39 @@ export const camera = {
 const S = Math.sin;
 export const phoneLife = {
   savanna: {
-    wind: { top: 1540, peak: 1720, amp: 3, calm: [[640, 1410, 1070, 1630]] },
+    wind: { top: 1540, peak: 1720, amp: 4.5, calm: [[640, 1410, 1070, 1630]] },
     handles: [
-      { kind: 'rotate', region: [280, 1000, 245, 72], pivot: [280, 1270], f: t => 0.6 * S(t * 1.2) },
-      { kind: 'rotate', region: [905, 1015, 210, 78], pivot: [1015, 1320], f: t => 0.5 * S(t * 1.05 + 2) },
-      { kind: 'move', region: [290, 1410, 130, 120], f: t => [0.8 * S(t * 3.2), -1.6 * Math.abs(S(t * 3.2))] },
-      { kind: 'rotate', region: [396, 1462, 22, 62], pivot: [388, 1398], f: t => 3 * S(t * 2.3) },
-      { kind: 'move', region: [100, 1445, 62, 60], f: t => [0.8 * S(t * 4.8 + 1), -2.2 * Math.abs(S(t * 4.8 + 1))] },
-      { kind: 'rotate', region: [154, 1462, 12, 32], pivot: [150, 1430], f: t => 4 * S(t * 3.4) },
-      { kind: 'move', region: [215, 1478, 52, 50], f: t => [0.6 * S(t * 5.3 + 2), -2 * Math.abs(S(t * 5.3 + 2))] },
-      { kind: 'rotate', region: [406, 1112, 30, 45], pivot: [395, 1172], f: t => 2 * S(t * 0.9) },
-      { kind: 'rotate', region: [441, 1152, 22, 36], pivot: [450, 1200], f: t => -1.8 * S(t * 0.75 + 1) },
-      { kind: 'rotate', region: [575, 1350, 40, 40], pivot: [615, 1336], f: t => -3 * (0.5 + 0.5 * S(t * 1.1)) },
-      { kind: 'rotate', region: [722, 1500, 40, 45], pivot: [725, 1560], f: t => -2 * S(t * 0.7) },
-      { kind: 'rotate', region: [836, 1488, 60, 70], pivot: [840, 1582], f: t => 1.2 * S(t * 0.6) },
-      { kind: 'rotate', region: [958, 1475, 40, 38], pivot: [955, 1530], f: t => 1.8 * S(t * 0.65 + 2) },
-      { kind: 'breathe', region: [900, 1560, 140, 55], pivot: [900, 1606], f: t => 1 + 0.012 * S(t * 1.9) },
-    ],
-  },
-  party: {
-    wind: { top: 1720, peak: 1860, amp: 3, calm: [[520, 1440, 1070, 1720]] },
-    handles: [
-      { kind: 'rotate', region: [360, 860, 210, 60], pivot: [370, 1190], f: t => 0.5 * S(t * 1.15) },
-      { kind: 'rotate', region: [990, 905, 120, 55], pivot: [990, 1160], f: t => 0.6 * S(t * 1.05 + 2) },
-      { kind: 'move', region: [225, 1290, 135, 120], f: t => [0.8 * S(t * 3.2), -1.6 * Math.abs(S(t * 3.2))] },
-      { kind: 'rotate', region: [346, 1362, 20, 50], pivot: [338, 1312], f: t => 3 * S(t * 2.3) },
-      { kind: 'move', region: [370, 1372, 60, 48], f: t => [0.8 * S(t * 4.8 + 1), -2.2 * Math.abs(S(t * 4.8 + 1))] },
-      { kind: 'move', region: [520, 1365, 85, 65], f: t => [0.6 * S(t * 3.2 + 1.6), -1.6 * Math.abs(S(t * 3.2 + 1.6))] },
-      { kind: 'rotate', region: [505, 975, 25, 35], pivot: [535, 1040], f: t => -1.6 * S(t * 0.75 + 1) },
-      { kind: 'rotate', region: [494, 1170, 22, 34], pivot: [485, 1120], f: t => -3 * (0.5 + 0.5 * S(t * 0.8)) },
-      { kind: 'rotate', region: [670, 1268, 36, 36], pivot: [705, 1260], f: t => -3 * (0.5 + 0.5 * S(t * 1.1)) },
-      { kind: 'rotate', region: [596, 1552, 32, 38], pivot: [598, 1602], f: t => -2 * S(t * 0.7) },
-      { kind: 'rotate', region: [770, 1537, 52, 60], pivot: [770, 1622], f: t => 1.2 * S(t * 0.6) + 3 * pulse(t + 2, 8, 0.28) },
-      { kind: 'rotate', region: [985, 1582, 33, 38], pivot: [985, 1632], f: t => 1.8 * S(t * 0.65 + 2) },
+      // trees in the breeze
+      { kind: 'rotate', region: [280, 1000, 245, 72], pivot: [280, 1270], f: t => 0.9 * S(t * 1.2) },
+      { kind: 'rotate', region: [905, 1015, 210, 78], pivot: [1015, 1320], f: t => 0.8 * S(t * 1.05 + 2) },
+      // the elephant family walks along, trunks swinging, ears flapping, babies bouncing
+      { kind: 'move', region: [290, 1410, 135, 125], f: t => [2.2 * S(t * 3) + walkP(t), -3 * Math.abs(S(t * 3))] },
+      { kind: 'rotate', region: [396, 1462, 24, 66], pivot: [388, 1398], f: t => 6 * S(t * 2.3) },
+      { kind: 'rotate', region: [318, 1345, 32, 44], pivot: [345, 1330], f: t => 5 * S(t * 2.8) },
+      { kind: 'move', region: [100, 1445, 64, 62], f: t => [1.8 * S(t * 4.6 + 1) + walkP(t), -4.5 * Math.abs(S(t * 4.6 + 1))] },
+      { kind: 'rotate', region: [154, 1462, 13, 34], pivot: [150, 1430], f: t => 8 * S(t * 3.4) },
+      { kind: 'move', region: [215, 1478, 54, 52], f: t => [1.6 * S(t * 5.1 + 2) + walkP(t), -4 * Math.abs(S(t * 5.1 + 2))] },
+      { kind: 'rotate', region: [256, 1490, 11, 28], pivot: [252, 1466], f: t => 8 * S(t * 3.8 + 1) },
+      // giraffes: one looks about, one bends to graze
+      { kind: 'rotate', region: [406, 1112, 32, 50], pivot: [395, 1180], f: t => 5 * S(t * 0.9) },
+      { kind: 'rotate', region: [441, 1152, 24, 40], pivot: [450, 1210], f: t => -6 * (0.5 + 0.5 * S(t * 0.8 + 1)) },
+      // rhino nods at the grass
+      { kind: 'rotate', region: [575, 1350, 44, 44], pivot: [618, 1336], f: t => -6 * (0.5 + 0.5 * S(t * 1.2)) },
+      // lions breathe and turn their heads
+      { kind: 'rotate', region: [722, 1500, 42, 48], pivot: [725, 1565], f: t => -4 * S(t * 0.8) },
+      { kind: 'rotate', region: [836, 1488, 64, 74], pivot: [840, 1585], f: t => 2.5 * S(t * 0.6) + 5 * pulse(t + 1, 6, 0.3) },
+      { kind: 'rotate', region: [958, 1475, 42, 40], pivot: [955, 1532], f: t => 3.5 * S(t * 0.7 + 2) },
+      { kind: 'breathe', region: [900, 1560, 140, 55], pivot: [900, 1606], f: t => 1 + 0.02 * S(t * 1.9) },
+      { kind: 'breathe', region: [720, 1570, 60, 30], pivot: [720, 1600], f: t => 1 + 0.02 * S(t * 2.1 + 1) },
     ],
   },
 };
+// the elephants amble a few px to the right, then hold
+function walkP(t) {
+  const u = Math.min(1, Math.max(0, (t - scenes.binos) / 6));
+  return 10 * u * u * (3 - 2 * u);
+}
+
 
 /* --------------------------------------------------------- living painting */
 // Warp handles for the savanna. Each one gently bends a soft elliptical region:

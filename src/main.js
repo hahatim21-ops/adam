@@ -32,7 +32,7 @@ const PAINTED_JEEP = ['1A', '1A-plate', 'jeep-body', 'wheel-rear', 'wheel-front'
 // Phones (portrait screens) use the 9:16 paintings for the savanna and party; wide screens the 16:9 ones.
 const PHONE = view.portrait && !!manifest.portrait;
 const LIST = PHONE
-  ? [['P3', 'img/P3-1116.webp'], ['P4-noparty', 'img/P4-noparty-1116.webp'], ['img/P3-blur.webp', 'img/P3-blur.webp'], ['img/P4-tiny.webp', 'img/P4-tiny.webp'],
+  ? [['P3', 'img/P3-1116.webp'], ['img/P3-blur.webp', 'img/P3-blur.webp'], ['img/P4-tiny.webp', 'img/P4-tiny.webp'],
      ...Object.keys(manifest.portrait.party).map((k) => ['pparty-' + k, `img/pparty-${k}.webp`])]
   : [...[...(videoMode ? [] : PAINTED_JEEP), '3A', '4A-noparty', ...Object.keys(manifest.party).map((k) => 'party-' + k)].map((n) => [n, url(n)]),
      ['img/3A-blur.webp', 'img/3A-blur.webp'], ['img/4A-tiny.webp', 'img/4A-tiny.webp'], ...(videoMode ? [] : [['img/1A-tiny.webp', 'img/1A-tiny.webp']])];
