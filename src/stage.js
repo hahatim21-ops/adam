@@ -10,8 +10,9 @@ export function measure(stageEl) {
   view.vw = stageEl.clientWidth;
   view.vh = stageEl.clientHeight;
   view.portrait = view.vw / view.vh < 0.9;
-  view.base = view.portrait ? view.vw / cfg.portraitSpan : Math.max(view.vw / W, view.vh / H);
-  view.anchorY = view.portrait ? cfg.portraitAnchorY : 0.5;
+  // Portrait (9:16 phones): z = 1 fills the screen height, trimming the painted paper edge.
+  view.base = view.portrait ? (view.vh / H) * cfg.portraitFill : Math.max(view.vw / W, view.vh / H);
+  view.anchorY = 0.5;
   return view;
 }
 

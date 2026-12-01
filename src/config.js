@@ -108,11 +108,10 @@ export const partyBeats = {
 
 /* ----------------------------------------------------------------- camera */
 // Each camera is { x, y, z }: the source pixel at the screen centre and a zoom factor.
-// Landscape z = 1 fills the screen with the whole painting; portrait z = 1 shows
-// `portraitSpan` source pixels across the phone.
+// Landscape z = 1 fills the screen with the whole painting; portrait (9:16 phones) z = 1 fills
+// the screen height, so the camera frames and pans across a slice of the painting.
 export const camera = {
-  portraitSpan: 1350,
-  portraitAnchorY: 0.47,     // where the focus sits vertically on a phone (0 = top)
+  portraitFill: 1.07,        // slightly more than full height, to trim the painted paper edge
   landscape: {
     jeepFollowZoom: 1.12,
     jeepRest: { x: 1376, y: 768, z: 1 },
@@ -124,15 +123,18 @@ export const camera = {
     party: { x: 1376, y: 768, z: 1 },
   },
   portrait: {
-    jeepFollowZoom: 1.25,
-    jeepRest: { x: 1440, y: 760, z: 1.25 },
-    adam: { x: 1395, y: 560, z: 2.4 },
-    binos: { x: 1376, y: 768, z: 0.56 },
+    jeepFollowZoom: 1,
+    jeepRest: { x: 1440, y: 768, z: 1 },
+    adam: { x: 1395, y: 560, z: 1.9 },
+    binos: { x: 1880, y: 768, z: 0.64 },          // the right lens, large; cream paper above/below
     savannaEntry: { x: 1090, y: 800, z: 2.2 },
-    savannaStart: { x: 640, y: 940, z: 1.25 },
-    savannaMid: { x: 1340, y: 900, z: 1.2 },
-    savannaEnd: { x: 2080, y: 1080, z: 1.2 },
-    party: { x: 1400, y: 640, z: 1.12 },
+    savannaStart: { x: 1120, y: 768, z: 1 },       // giraffes and elephants…
+    savannaMid: { x: 1560, y: 768, z: 1 },         // …drifting to the rhino
+    savannaEnd: { x: 1560, y: 768, z: 1 },
+    party: { x: 1400, y: 768, z: 1 },
+    partyPan: { amp: 430, period: 15 },            // then the party scene pans gently left and right
+    textWidth: 0.9,                                // the invitation text spans 90% of the phone width…
+    textY: 0.2,                                    // …pinned 20% down the screen while the scene pans
   },
 };
 

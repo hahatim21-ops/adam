@@ -44,18 +44,23 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
   });
 
   /* ---------- party pieces (masked cut-outs of 4A) ---------- */
-  const piece = (id) => {
+  const textLayer = el('div', 'layer text-layer');          // added after the party pieces (on top)
+  const piece = (id, parent = root) => {
     const box = P[id].box;
-    const e = el('img', 'sprite party dbg-box', root, box);
+    const e = el('img', 'sprite party dbg-box', parent, box);
     e.src = url('party-' + id);
     e.alt = '';
     return { id, e, box, ...P[id] };
   };
-  const bunting = ['buntL', 'buntR'].map(piece);
-  const balloons = ['balL', 'balM', 'balR'].map(piece);
+  const bunting = ['buntL', 'buntR'].map((id) => piece(id));
+  const balloons = ['balL', 'balM', 'balR'].map((id) => piece(id));
   const hats = geometry.savanna.hats.map((h) => piece(h.id));
-  const gifts = ['giftL', 'giftR'].map(piece);
-  const text = { line1: piece('line1'), wild: piece('wild'), date: piece('date') };
+  const gifts = ['giftL', 'giftR'].map((id) => piece(id));
+  root.appendChild(textLayer);
+  const text = { line1: piece('line1', textLayer), wild: piece('wild', textLayer), date: piece('date', textLayer) };
+  // the whole invitation text block, for pinning it on phones
+  const TB = [Math.min(...Object.values(text).map((p) => p.box[0])), Math.min(...Object.values(text).map((p) => p.box[1])),
+    Math.max(...Object.values(text).map((p) => p.box[2])), Math.max(...Object.values(text).map((p) => p.box[3]))];
   text.line1.e.alt = "Come celebrate Adam's";
   text.wild.e.alt = 'WILD ONE';
   text.date.e.alt = '20th April 2027';
@@ -122,9 +127,26 @@ export function createSavanna({ world, url, images, texWidth, reduced }) {
         const k = ease('sine.inOut')(progress(t, a, scenes.party + 1 - a));
         cam = lerpCam(c.savannaStart, c.savannaMid || c.savannaEnd, k);
       }
-      return lerpCam(cam, c.party, ease('power2.inOut')(progress(t, tp + 0.1, 2.0)));   // framed before the text arrives
+      cam = lerpCam(cam, c.party, ease('power2.inOut')(progress(t, tp + 0.1, 2.0)));   // framed before the text arrives
+      if (c.partyPan) {                    // phones: pan slowly across the party so every animal gets seen
+        const ta = tp + 2.1;
+        const w = smooth(ta, ta + 1.6, t);
+        cam = { ...cam, x: cam.x + c.partyPan.amp * Math.sin((2 * Math.PI * (t - ta)) / c.partyPan.period) * w };
+      }
+      return cam;
     },
-    render(t) {
+    render(t, r) {
+      // Phones: keep the invitation text pinned near the top, sized to the screen, while the scene pans
+      const c = cams();
+      if (view.portrait && r) {
+        const tw = TB[2] - TB[0], th = TB[3] - TB[1];
+        const k = Math.min(1.3, (c.textWidth * view.vw) / (tw * r.s));
+        const cx = (TB[0] + TB[2]) / 2, cy = (TB[1] + TB[3]) / 2;
+        const sy = c.textY * view.vh + (th * k * r.s) / 2;              // screen y of the text centre
+        const Tx = r.x, Ty = r.y + (sy - view.anchorY * view.vh) / r.s;
+        textLayer.style.transformOrigin = '0 0';
+        textLayer.style.transform = `translate3d(${(Tx - k * cx).toFixed(2)}px,${(Ty - k * cy).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+      } else textLayer.style.transform = 'none';
       const handles = lifeHandles(t);
       const mix = ease('sine.inOut')(progress(t, tp, PB.mixDur));
       warp.render({ mix, time: t, handles, wind: life.wind });

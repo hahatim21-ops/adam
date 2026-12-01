@@ -11,6 +11,7 @@ const URL_ = arg('url', 'http://127.0.0.1:5173/');
 const SIZES = {
   phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   'phone-lg': { width: 430, height: 932, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  'phone-916': { width: 405, height: 720, deviceScaleFactor: 2, isMobile: true, hasTouch: true },   // exactly 9:16
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
 };
 const sizes = arg('sizes', Object.keys(SIZES).join(',')).split(',');

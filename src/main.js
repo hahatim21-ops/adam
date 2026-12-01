@@ -93,7 +93,7 @@ function render() {
       jeep.finalCanvas.style.opacity = progress(t, jeepDrive.crossfadeAt, jeepDrive.crossfadeDur).toFixed(3);
     }
   } else if (s === 2) binos.render(t);
-  else savanna.render(t);
+  else savanna.render(t, r);
   // dive into the binoculars goes dark for a beat; the iris then takes over
   const diveEnd = videoMode ? video.dive.at + video.dive.dur : adamLift.diveAt + adamLift.diveDur;
   dark.style.opacity = s === 1 ? progress(t, diveEnd - 0.32, 0.32).toFixed(3) : 0;
