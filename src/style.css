@@ -91,13 +91,13 @@ button { font: inherit; color: inherit; }
 .sp-text { position: absolute; left: 30px; right: 30px; top: 100px; text-align: center; color: #5a321c; }
 .sp-text p, .sp-venue { margin: 0; opacity: 0; will-change: transform, opacity;
   text-shadow: 0 0 14px rgba(255, 248, 232, .95), 0 0 4px rgba(255, 248, 232, .9); }
-.sp-line1 { font: 700 54px/1.1 'Dancing Script', cursive; }
-.sp-wild { font: 800 106px/.95 'Nunito', system-ui, sans-serif; letter-spacing: .01em; text-transform: uppercase; margin-top: 4px !important;
+.sp-line1 { font: 400 64px/1.15 'Great Vibes', 'Dancing Script', cursive; }
+.sp-wild { font: 900 84px/1 'Cinzel Decorative', Georgia, serif; letter-spacing: 0; margin-top: 2px !important; white-space: nowrap;
   color: #7a3f1d; transform-origin: 50% 60%; }
-.sp-when { font: 800 35px/1.2 'Nunito', system-ui, sans-serif; margin-top: 10px !important; }
-.sp-time { font: 700 30px/1.2 'Nunito', system-ui, sans-serif; }
+.sp-when { font: italic 700 40px/1.15 'Cormorant Garamond', Georgia, serif; margin-top: 12px !important; }
+.sp-time { font: italic 600 34px/1.15 'Cormorant Garamond', Georgia, serif; }
 .sp-venue { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 14px 4px 8px; border-radius: 40px;
-  font: 800 34px/1.2 'Nunito', system-ui, sans-serif; color: #5a321c; text-decoration: underline; text-decoration-thickness: 3px;
+  font: italic 700 38px/1.2 'Cormorant Garamond', Georgia, serif; color: #5a321c; text-decoration: underline; text-decoration-thickness: 3px;
   text-underline-offset: 6px; text-decoration-color: rgba(122, 63, 29, .45); background: rgba(255, 248, 232, .55); pointer-events: none; }
 .sp-venue svg { width: 32px; height: 32px; color: #b5694b; flex: none; }
 .sp-venue:focus-visible { outline: 3px solid #b5694b; outline-offset: 2px; }

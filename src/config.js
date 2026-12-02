@@ -18,7 +18,7 @@ export const party = {
   timezone: 'Asia/Kolkata',
   venueName: 'Jamali Apartments',
   venueAddress: '[VENUE ADDRESS]',
-  mapsLink: '[LINK]',                       // Google Maps share link; '[LINK]' falls back to a search
+  mapsLink: 'https://share.google/2MnbilDae8GqvpOTh',   // Google Maps pin for the venue
   rsvpBy: '[DATE]',
   rsvpName: '[NAME]',
   rsvpPhone: '+91 88797 21953',             // WhatsApp number with country code
