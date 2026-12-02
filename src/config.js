@@ -35,6 +35,8 @@ export const video = {
   clips: {
     drive: { src: 'video/drive.mp4', bg: 'video/drive-bg.mp4', start: 0, end: 5.6, in: 0 },
     adam: { src: 'video/adam.mp4', bg: 'video/adam-bg.mp4', start: 4.9, end: 9.0, in: 0.1 },
+    // the animals playing: seen through the binoculars, then it holds on its last frame for the party
+    safari: { src: 'video/safari.mp4', bg: 'video/safari-bg.mp4', start: 9.25, end: 19.25, in: 0, hold: true },
   },
   crossfade: [4.9, 5.6],                                  // drive -> Adam
   push: { from: 4.3, to: 5.6, scale: 1.32, x: 0.5, y: 0.46 },   // ease in on the family as we cut
@@ -52,15 +54,15 @@ const videoMode = video.enabled && !(typeof location !== 'undefined' && new URLS
 export { videoMode };
 
 /* --------------------------------------------------------------- timeline */
-// Scene start times in seconds (~20 s with the videos).
+// Scene start times in seconds (~24 s with the videos).
 export const scenes = videoMode
   ? {
       jeep: 0,          // 1. the jeep drives in (video)
       adam: 4.9,        // 2. Adam picks up the binoculars (video), then dives into them
-      binos: 9.25,      // 3. through the binoculars: two lenses open on the savanna, then fill the screen
-      savanna: 12.1,    // 4. the savanna comes alive
-      party: 15.3,      // 5. party time
-      end: 20.2,        // 6. details
+      binos: 9.25,      // 3. through the binoculars: two lenses open on the animals video, then fill the screen
+      savanna: 12.1,    // 4. the animals play (the video runs to 19.25 and holds on its last frame)
+      party: 18.9,      // 5. party time: text, then everyone gets a party hat
+      end: 24.0,        // 6. details
     }
   : { jeep: 0, adam: 5.2, binos: 8.4, savanna: 11.25, party: 14.45, end: 19.35 };
 
@@ -100,6 +102,36 @@ export const binos = {
   zoomAt: 2.05,          // seconds into the scene
   zoomDur: 2.15,
   inLensFade: [0.55, 0.8],  // fraction of the zoom when 3A fades in inside the right lens
+};
+
+// Party on the last frame of the animals video. Seconds after scenes.party; points are in the
+// video's own pixels (720 x 1280). Hats: `at` is where the brim sits on the head.
+export const safariParty = {
+  beats: { bunting: 0.2, balloons: 0.35, line1: 0.5, wild: 1.35, hats: 1.75, hatStep: 0.12, when: 2.2, time: 2.45, venue: 2.7, gifts: 2.6, confetti: 2.0 },
+  hats: [
+    { use: 'hat1', at: [180, 662], scale: 0.52, rot: -6 },    // mum elephant
+    { use: 'hat3', at: [237, 746], scale: 0.48, rot: 8 },     // baby elephant
+    { use: 'hat5', at: [319, 514], scale: 0.45, rot: -10 },   // giraffe
+    { use: 'hat2', at: [378, 501], scale: 0.5, rot: 6 },      // giraffe
+    { use: 'hat6', at: [645, 704], scale: 0.42, rot: 8 },    // rhino
+    { use: 'hat8', at: [343, 816], scale: 0.45, rot: -4 },    // lioness
+    { use: 'hat7', at: [441, 806], scale: 0.47, rot: 2 },     // lion
+    { use: 'hat1', at: [547, 906], scale: 0.42, rot: 12 },    // lion
+    { use: 'hat6', at: [487, 960], scale: 0.4, rot: -14 },    // lioness
+  ],
+  balloons: [
+    { use: 'balS', center: [112, 530], scale: 0.55 },
+    { use: 'balR', center: [618, 560], scale: 0.45 },
+    { use: 'balL', center: [100, 985], scale: 0.45 },
+  ],
+  bunting: [
+    { use: 'buntR', center: [150, 566], scale: 0.62 },
+    { use: 'buntL', center: [585, 505], scale: 0.62 },
+  ],
+  gifts: [
+    { use: 'giftL', center: [178, 1128], scale: 0.85 },
+    { use: 'giftR', center: [580, 1132], scale: 0.78 },
+  ],
 };
 
 // Phones (9:16 paintings): the clean savanna dissolves into the party painting, then its pieces
@@ -312,4 +344,5 @@ export const audio = {
   engine: { src: 'audio/engine.mp3', volume: 0.6 },          // painted-jeep version only
   drive: { src: 'audio/drive.mp3', volume: 0.85, at: 0 },
   family: { src: 'audio/family.mp3', volume: 0.7, at: 4.8 },
+  safari: { src: 'audio/safari.mp3', volume: 0.45, at: 9.25 },   // the animals video's own sound
 };

@@ -8,6 +8,7 @@ import { createJeep, jeepX } from './scenes/jeep.js';
 import { createLens } from './scenes/lens.js';
 import { createPortrait } from './scenes/portrait.js';
 import { createSavanna } from './scenes/savanna.js';
+import { createSafariParty } from './scenes/safari.js';
 import { createAudio } from './audio.js';
 import { fillDetails } from './details.js';
 
@@ -31,7 +32,10 @@ const PAINTED_JEEP = ['1A', '1A-plate', 'jeep-body', 'wheel-rear', 'wheel-front'
   ...(manifest.adam.has1B && manifest.adam.lift1B ? ['adam-1b'] : [])];
 // Phones (portrait screens) use the 9:16 paintings for the savanna and party; wide screens the 16:9 ones.
 const PHONE = view.portrait && !!manifest.portrait;
-const LIST = PHONE
+// With the videos, the animals clip and the party on its last frame replace the paintings.
+const LIST = videoMode
+  ? Object.keys(manifest.portrait.party).map((k) => ['pparty-' + k, `img/pparty-${k}.webp`])
+  : PHONE
   ? [['P3', 'img/P3-1116.webp'], ['img/P3-blur.webp', 'img/P3-blur.webp'], ['img/P4-tiny.webp', 'img/P4-tiny.webp'],
      ...(manifest.portrait.fx ? [['P3plate', 'img/P3-plate-1116.webp'], ['pfx-eleBaby', 'img/pfx-eleBaby.webp'], ['pfx-eleFamily', 'img/pfx-eleFamily.webp'], ['img/pfx-cub.webp', 'img/pfx-cub.webp']] : []),
      ...Object.keys(manifest.portrait.party).map((k) => ['pparty-' + k, `img/pparty-${k}.webp`])]
@@ -70,7 +74,7 @@ async function preload() {
 }
 
 /* ---------------- build ---------------- */
-let jeep, vids, lensVeil, savanna, portrait, tl, endedAt = null;
+let jeep, vids, lensVeil, savanna, portrait, safariParty, tl, endedAt = null;
 const audio = createAudio();
 const dark = $('#dark');
 const backs = { s1: $('#bg1'), s3: $('#bg3') };
@@ -91,16 +95,18 @@ function render() {
   if (jeep) jeep.root.style.visibility = s === 1 ? 'visible' : 'hidden';
   if (savanna) savanna.root.style.visibility = s === 3 ? 'visible' : 'hidden';
   backs.s1.style.opacity = s === 1 && !videoMode ? 1 : 0;
-  backs.s3.style.opacity = s === 3 ? 1 : 0;
+  backs.s3.style.opacity = s === 3 && !videoMode ? 1 : 0;
   if (vids) vids.render(t, playing);                     // also pauses the videos outside their scenes
   if (s === 1) {
     if (jeep) {
       jeep.render(t, r);
       jeep.finalCanvas.style.opacity = progress(t, jeepDrive.crossfadeAt, jeepDrive.crossfadeDur).toFixed(3);
     }
-  } else if (portrait) portrait.render(t);
+  } else if (safariParty) safariParty.render(t);
+  else if (portrait) portrait.render(t);
   else savanna.render(t, r);
   if (portrait && s === 1) portrait.render(t);           // keeps it hidden before its scene
+  if (safariParty && s === 1) safariParty.render(t);
   lensVeil.render(t);
   // dive into the binoculars goes dark for a beat; the iris then takes over
   const diveEnd = videoMode ? video.dive.at + video.dive.dur : adamLift.diveAt + adamLift.diveDur;
@@ -162,7 +168,8 @@ async function boot() {
   const ctx = { world: worldEl, url, images, texWidth, reduced: REDUCED };
   if (videoMode) vids = createVideos({ stageEl, blobs });
   else jeep = createJeep(ctx);
-  if (PHONE) {
+  if (videoMode) safariParty = createSafariParty({ stageEl, rect: vids.rect, reduced: REDUCED });
+  else if (PHONE) {
     portrait = createPortrait({ stageEl, images, reduced: REDUCED });
     backs.s3.style.backgroundImage = 'url(img/P4-tiny.webp)';
   } else savanna = createSavanna(ctx);

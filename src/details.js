@@ -1,6 +1,13 @@
 // Party details card: real HTML text, countdown, calendar links and the WhatsApp RSVP.
 const isPlaceholder = (s) => !s || /\[.*\]/.test(s);
 
+/** Google Maps link for the venue: the share link if set, else a search for the venue. */
+export function mapsHref(p) {
+  if (!isPlaceholder(p.mapsLink)) return p.mapsLink;
+  const place = [p.venueName, p.venueAddress].filter((s) => !isPlaceholder(s)).join(', ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place);
+}
+
 export function fillDetails(p) {
   const $ = (s) => document.querySelector(s);
   const set = (sel, text) => { const e = $(sel); if (e) e.textContent = text; };
@@ -23,9 +30,7 @@ export function fillDetails(p) {
 
   // maps
   const place = [p.venueName, p.venueAddress].filter((s) => !isPlaceholder(s)).join(', ');
-  $('#dMaps').href = isPlaceholder(p.mapsLink)
-    ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place)
-    : p.mapsLink;
+  $('#dMaps').href = mapsHref(p);
 
   // WhatsApp RSVP
   const digits = p.rsvpPhone.replace(/\D/g, '');

@@ -3,6 +3,7 @@
 //   music     loops from the tap, dipping under the videos' own sound
 //   drive     the jeep video's soundtrack     (starts at its `at` second on the timeline)
 //   family    the binoculars video's soundtrack
+//   safari    the animals video's soundtrack
 //   ambience  optional loop
 //   engine    painted-jeep version only: follows the jeep's speed and winds down as it stops
 import { audio as cfg, scenes, videoMode } from './config.js';
@@ -45,7 +46,7 @@ export function createAudio() {
     btn.classList.toggle('off', muted);
     if (!tracks) return;
     tracks.ambience.volume = muted ? 0 : cfg.ambience.volume;
-    for (const k of ['drive', 'family', 'engine']) if (muted) tracks[k].volume = 0;
+    for (const k of ['drive', 'family', 'safari', 'engine']) if (muted) tracks[k].volume = 0;
   });
   document.addEventListener('visibilitychange', () => {
     if (!tracks) return;
@@ -58,14 +59,14 @@ export function createAudio() {
     start(again = false) {
       if (!tracks) tracks = {
         music: make('music', true), ambience: make('ambience', true), engine: make('engine', true),
-        drive: make('drive', false), family: make('family', false),
+        drive: make('drive', false), family: make('family', false), safari: make('safari', false),
       };
       engineOn = true;
       for (const a of Object.values(tracks)) { a.wanted = false; try { if (again || a.paused) a.currentTime = 0; } catch (_) {} }
       musicLevel = 0;
       play(tracks.music, 0);
       play(tracks.ambience, cfg.ambience.volume);
-      if (videoMode) { unlock(tracks.drive); unlock(tracks.family); }
+      if (videoMode) { unlock(tracks.drive); unlock(tracks.family); unlock(tracks.safari); }
       else play(tracks.engine, cfg.engine.volume);
     },
     cue(what) {
@@ -81,7 +82,7 @@ export function createAudio() {
         tracks.music.volume = Math.max(0, Math.min(1, musicLevel));
       }
       if (videoMode) {
-        for (const k of ['drive', 'family']) {
+        for (const k of ['drive', 'family', 'safari']) {
           const a = tracks[k];
           if (!a.ok) continue;
           const local = t - cfg[k].at;

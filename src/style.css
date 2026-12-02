@@ -82,6 +82,30 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(circle, #fffbe8 0 20%, rgba(255, 214, 120, .95) 40%, rgba(255, 214, 120, 0) 72%);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .conf { position: absolute; left: 0; top: 0; opacity: 0; }
+
+/* party on the last frame of the animals video (720 x 1280 video pixels, scaled to the frame) */
+.sparty { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sparty-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sp-wash { position: absolute; left: -80px; right: -80px; top: 0; height: 560px; opacity: 0;
+  background: radial-gradient(60% 62% at 50% 38%, rgba(255, 248, 232, .82), rgba(255, 244, 222, .5) 55%, rgba(255, 244, 222, 0) 100%); }
+.sp-text { position: absolute; left: 30px; right: 30px; top: 100px; text-align: center; color: #5a321c; }
+.sp-text p, .sp-venue { margin: 0; opacity: 0; will-change: transform, opacity;
+  text-shadow: 0 0 14px rgba(255, 248, 232, .95), 0 0 4px rgba(255, 248, 232, .9); }
+.sp-line1 { font: 700 54px/1.1 'Dancing Script', cursive; }
+.sp-wild { font: 800 106px/.95 'Nunito', system-ui, sans-serif; letter-spacing: .01em; text-transform: uppercase; margin-top: 4px !important;
+  color: #7a3f1d; transform-origin: 50% 60%; }
+.sp-when { font: 800 35px/1.2 'Nunito', system-ui, sans-serif; margin-top: 10px !important; }
+.sp-time { font: 700 30px/1.2 'Nunito', system-ui, sans-serif; }
+.sp-venue { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 14px 4px 8px; border-radius: 40px;
+  font: 800 34px/1.2 'Nunito', system-ui, sans-serif; color: #5a321c; text-decoration: underline; text-decoration-thickness: 3px;
+  text-underline-offset: 6px; text-decoration-color: rgba(122, 63, 29, .45); background: rgba(255, 248, 232, .55); pointer-events: none; }
+.sp-venue svg { width: 32px; height: 32px; color: #b5694b; flex: none; }
+.sp-venue:focus-visible { outline: 3px solid #b5694b; outline-offset: 2px; }
+
+/* credit, written up the side of the screen */
+.credit { position: absolute; right: max(6px, env(safe-area-inset-right)); top: 50%; z-index: 5; margin: 0; pointer-events: none;
+  writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font: 700 12px/1 'Nunito', system-ui, sans-serif;
+  letter-spacing: .14em; color: rgba(255, 252, 244, .9); text-shadow: 0 1px 3px rgba(60, 35, 20, .55), 0 0 10px rgba(60, 35, 20, .3); }
 .wisp { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; will-change: transform;
   background: radial-gradient(closest-side, rgba(255, 246, 226, .9), rgba(255, 238, 210, .45) 55%, rgba(255, 238, 210, 0)); }
 .leaf { position: absolute; left: 0; top: 0; width: 13px; height: 6px; margin: -3px 0 0 -6px; opacity: 0; pointer-events: none;
