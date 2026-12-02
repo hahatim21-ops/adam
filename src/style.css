@@ -181,16 +181,16 @@ body:not(.ended) .details { visibility: hidden; }
 /* Everything is sized in em from one font size that follows the screen height, so the card
    fits a phone screen without scrolling; on wide screens it's a 9:16 column like the film. */
 .details { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; place-items: center;
-  padding: 12px 24px; font-size: clamp(11px, min(1.88svh, 4.1vw), 17px);
+  padding: 12px 24px; font-size: clamp(11px, min(1.88svh, 3.8vw), 17px); grid-template-columns: minmax(0, 1fr);
   background: var(--paper), radial-gradient(50% 30% at 10% 10%, rgba(212, 163, 89, .16), transparent 70%),
     radial-gradient(45% 30% at 95% 60%, rgba(107, 142, 107, .14), transparent 70%), var(--cream); }
-.card { box-sizing: border-box; width: min(100%, calc((100svh - 24px) * 9 / 16)); padding: 1.6em 1.3em 1.4em; text-align: center;
+.card { box-sizing: border-box; justify-self: center; max-width: 100%; width: min(100%, calc((100svh - 24px) * 9 / 16)); padding: 1.6em 1em 1.4em; text-align: center;
   background: var(--paper), var(--card); border: 1.5px solid rgba(92, 64, 51, .16);
   border-radius: 34px 44px 38px 40px / 42px 34px 44px 36px; box-shadow: 0 30px 60px -40px rgba(92, 64, 51, .7); }
 .kicker { margin: 0; font-weight: 700; color: var(--brown-soft); font-size: 1em; }
 .title { margin: .1em 0 0; line-height: 1; font-weight: 400; }
 .title .t1 { display: block; font: 400 3em/1.05 'Great Vibes', 'Dancing Script', cursive; }
-.title .t2 { display: block; font: 900 2.55em/1.05 'Cinzel Decorative', Georgia, serif; color: #a8702f; white-space: nowrap; }
+.title .t2 { display: block; font: 900 min(2.55em, 9vw)/1.05 'Cinzel Decorative', Georgia, serif; color: #a8702f; white-space: nowrap; }
 .lede { margin: .5em auto .9em; max-width: 26em; color: var(--brown-soft); font-size: .95em; line-height: 1.4; }
 .facts { display: grid; gap: .55em; margin: 0 0 1em; text-align: left; font-size: .98em; line-height: 1.4; }
 .facts > div { display: grid; grid-template-columns: 5.3em 1fr; gap: .2em .5em; align-items: baseline;
@@ -201,7 +201,7 @@ body:not(.ended) .details { visibility: hidden; }
 .placeholder { background: rgba(212, 163, 89, .25); border-radius: 4px; padding: 0 .25em; }
 .details .btn-small { padding: .3em .9em; font-size: .88em; margin-top: .45em; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
-.actions .btn { font-size: .95em; padding: .65em .8em; }
+.actions .btn { font-size: .95em; padding: .65em .5em; white-space: nowrap; }
 .actions .btn-wa { grid-column: 1 / -1; font-size: 1.08em; padding: .75em 1em; }
 .sign { margin: .8em 0 0; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 1.45em; line-height: 1.2; }
 

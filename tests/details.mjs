@@ -11,7 +11,7 @@ await p.evaluate(() => window.__wild.tl.progress(1));
 await p.waitForTimeout(1200);
 await p.evaluate(() => document.querySelector('#details').scrollIntoView());
 await p.waitForTimeout(800);
-const r = await p.evaluate(() => { const c = document.querySelector('.details'); return { h: c.offsetHeight, card: document.querySelector('.card').offsetHeight, vh: innerHeight }; });
+const r = await p.evaluate(() => { const c = document.querySelector('.details'), k = document.querySelector('.card').getBoundingClientRect(); return { h: c.offsetHeight, card: Math.round(k.height), right: Math.round(k.right), vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth }; });
 console.log(JSON.stringify(r));
 await p.screenshot({ path: `test-output/details-${w}x${h}.png` });
 await b.close();
