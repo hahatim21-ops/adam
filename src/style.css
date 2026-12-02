@@ -82,6 +82,12 @@ button { font: inherit; color: inherit; }
   background: radial-gradient(circle, #fffbe8 0 20%, rgba(255, 214, 120, .95) 40%, rgba(255, 214, 120, 0) 72%);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .conf { position: absolute; left: 0; top: 0; opacity: 0; }
+.wisp { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; will-change: transform;
+  background: radial-gradient(closest-side, rgba(255, 246, 226, .9), rgba(255, 238, 210, .45) 55%, rgba(255, 238, 210, 0)); }
+.leaf { position: absolute; left: 0; top: 0; width: 13px; height: 6px; margin: -3px 0 0 -6px; opacity: 0; pointer-events: none;
+  border-radius: 60% 0 60% 0; background: #6d7340; }
+.cub { left: 0; top: 0; will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 72%); mask-image: linear-gradient(to bottom, #000 56%, transparent 72%); }
 .sparks, .confetti { pointer-events: none; }
 
 /* ------------------------------------------------ start screen */

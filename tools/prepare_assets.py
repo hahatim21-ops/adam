@@ -660,6 +660,73 @@ def step_portrait():
     print("portrait: done (%d pieces)" % len(pieces))
 
 
+def step_phonefx():
+    """Extra life for the phone painting (P3): the elephants become sprites so they can really
+    walk (their spot is painted out behind them), and a small copy of a lioness becomes the cubs."""
+    G = GEO["portrait"]
+    PW, PH = G["size"]
+    p3 = load_portrait("P3", PW, PH)
+    from rembg import new_session, remove
+    sess = None
+
+    def cutmask(name, box):
+        nonlocal sess
+        cache = CACHE / f"p3_{name}_mask.png"
+        if not cache.exists():
+            sess = sess or new_session("isnet-general-use")
+            remove(to_img(p3[box[1]:box[3], box[0]:box[2]]), session=sess, only_mask=True).save(cache)
+        m = np.zeros((PH, PW), np.float32)
+        m[box[1]:box[3], box[0]:box[2]] = np.asarray(Image.open(cache)).astype(np.float32) / 255
+        return m
+
+    fx = G["fx"]
+    ele = cutmask("ele", fx["elephantsBox"])
+    hard = drop_specks(fill_holes((ele > 0.4).astype(np.uint8), 3000), 400)
+    alpha = feather(hard, 0.9)
+    split = fx["babySplitX"]                     # the far-left baby walks on its own
+    left = alpha.copy(); left[:, split:] = 0
+    right = alpha.copy(); right[:, :split] = 0
+    out = {}
+    for name, a in (("eleBaby", left), ("eleFamily", right)):
+        x0, y0, x1, y1 = bbox(a, 2)
+        to_img(np.dstack([p3[y0:y1, x0:x1], a[y0:y1, x0:x1]])).save(OUT / f"pfx-{name}.webp", "WEBP", quality=88, alpha_quality=90, method=6)
+        out[name] = [x0, y0, x1, y1]
+
+    # paint the elephants out of the background, with grass grain so the gap isn't smooth
+    # The elephants only walk a little way right, so only the strip behind them is ever seen.
+    # Fill each row with the grass colour just right of the gap (the painting's left edge is
+    # white paper, so don't sample there), smooth it, and lay real grass texture on top.
+    hole = dilate(hard, 9).astype(bool)
+    fill = p3.copy()
+    for y in range(PH):
+        row = hole[y]
+        if not row.any():
+            continue
+        xs = np.flatnonzero(np.diff(np.concatenate([[0], row.astype(np.int8), [0]])))
+        for s0, s1 in zip(xs[0::2], xs[1::2]):
+            ref = p3[y, min(PW - 1, s1 + 4):min(PW, s1 + 60)]
+            ok = ~hole[y, min(PW - 1, s1 + 4):min(PW, s1 + 60)]
+            fill[y, s0:s1] = np.median(ref[ok], 0) if ok.sum() > 5 else p3[y, min(PW - 1, s1 + 4)]
+    sm = cv2.GaussianBlur(fill, (0, 0), sigmaX=3, sigmaY=8)
+    gx0, gy0, gx1, gy1 = fx["grainBox"]
+    hp = p3[gy0:gy1, gx0:gx1] - cv2.GaussianBlur(p3[gy0:gy1, gx0:gx1], (0, 0), 3)
+    grain = np.tile(np.concatenate([hp, hp[:, ::-1]], 1), (PH // hp.shape[0] + 1, PW // (2 * hp.shape[1]) + 1, 1))[:PH, :PW]
+    fill = np.clip(sm + grain, 0, 1)
+    soft = feather(hole.astype(np.float32), 4)[..., None]
+    plate = p3 * (1 - soft) + fill * soft
+    to_img(plate).save(OUT / f"P3-plate-{PW}.webp", "WEBP", quality=84, method=6)
+
+    # cubs: the left lioness, small
+    lm = cutmask("lionessL", fx["lionessBox"])
+    la = feather(drop_specks((lm > 0.45).astype(np.uint8), 200), 0.8)
+    x0, y0, x1, y1 = bbox(la, 2)
+    to_img(np.dstack([p3[y0:y1, x0:x1], la[y0:y1, x0:x1]])).save(OUT / "pfx-cub.webp", "WEBP", quality=88, alpha_quality=90, method=6)
+    out["cub"] = [x0, y0, x1, y1]
+    manifest.setdefault("portrait", {})["fx"] = out
+    to_img(plate).resize((PW // 2, PH // 2)).save(DBG / "p3_plate.png")
+    print("phonefx: done")
+
+
 def load_portrait(stem, PW, PH):
     p = find(stem)
     if p is None:
@@ -673,7 +740,7 @@ def load_portrait(stem, PW, PH):
     return a
 
 
-STEPS = {"base": step_base, "jeep": step_jeep, "adam": step_adam, "party": step_party, "portrait": step_portrait}
+STEPS = {"base": step_base, "jeep": step_jeep, "adam": step_adam, "party": step_party, "portrait": step_portrait, "phonefx": step_phonefx}
 
 if __name__ == "__main__":
     for p in ("1A", "2A", "3A", "4A"):

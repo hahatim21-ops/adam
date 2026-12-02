@@ -121,9 +121,9 @@ export const portraitBeats = {
 export const phoneParty = {
   text: { center: [580, 400], scale: 0.9 },
   hats: [
-    { use: 'hat1', at: [362, 1302], scale: 1.0 },    // mum elephant
-    { use: 'hat2', at: [137, 1392], scale: 1.1 },    // baby elephant
-    { use: 'hat3', at: [232, 1434], scale: 0.95 },   // baby elephant
+    { use: 'hat1', at: [362, 1302], scale: 1.0, ride: 'family' },   // mum elephant
+    { use: 'hat2', at: [137, 1392], scale: 1.1, ride: 'baby' },     // baby elephant
+    { use: 'hat3', at: [232, 1434], scale: 0.95, ride: 'family' },  // baby elephant
     { use: 'hat5', at: [416, 1090], scale: 0.62 },   // giraffe
     { use: 'hat5', at: [444, 1136], scale: 0.55 },   // giraffe
     { use: 'hat6', at: [722, 1468], scale: 1.0 },    // lioness
@@ -201,37 +201,59 @@ const S = Math.sin;
 export const phoneLife = {
   savanna: {
     wind: { top: 1540, peak: 1720, amp: 4.5, calm: [[640, 1410, 1070, 1630]] },
+    sky: { bottom: 960, fade: 160, amp: 7 },       // clouds billow slowly
     handles: [
-      // trees in the breeze
-      { kind: 'rotate', region: [280, 1000, 245, 72], pivot: [280, 1270], f: t => 0.9 * S(t * 1.2) },
-      { kind: 'rotate', region: [905, 1015, 210, 78], pivot: [1015, 1320], f: t => 0.8 * S(t * 1.05 + 2) },
-      // the elephant family walks along, trunks swinging, ears flapping, babies bouncing
-      { kind: 'move', region: [290, 1410, 135, 125], f: t => [2.2 * S(t * 3) + walkP(t), -3 * Math.abs(S(t * 3))] },
-      { kind: 'rotate', region: [396, 1462, 24, 66], pivot: [388, 1398], f: t => 6 * S(t * 2.3) },
-      { kind: 'rotate', region: [318, 1345, 32, 44], pivot: [345, 1330], f: t => 5 * S(t * 2.8) },
-      { kind: 'move', region: [100, 1445, 64, 62], f: t => [1.8 * S(t * 4.6 + 1) + walkP(t), -4.5 * Math.abs(S(t * 4.6 + 1))] },
-      { kind: 'rotate', region: [154, 1462, 13, 34], pivot: [150, 1430], f: t => 8 * S(t * 3.4) },
-      { kind: 'move', region: [215, 1478, 54, 52], f: t => [1.6 * S(t * 5.1 + 2) + walkP(t), -4 * Math.abs(S(t * 5.1 + 2))] },
-      { kind: 'rotate', region: [256, 1490, 11, 28], pivot: [252, 1466], f: t => 8 * S(t * 3.8 + 1) },
-      // giraffes: one looks about, one bends to graze
-      { kind: 'rotate', region: [406, 1112, 32, 50], pivot: [395, 1180], f: t => 5 * S(t * 0.9) },
+      // acacias swaying, with gusts, and their leaves fluttering
+      { kind: 'rotate', region: [285, 1015, 260, 85], pivot: [285, 1270], f: t => gust(t) * (1.2 * S(t * 1.2) + 0.35 * S(t * 2.9 + 1)) },
+      { kind: 'rotate', region: [905, 1020, 215, 85], pivot: [1012, 1315], f: t => gust(t - 0.6) * (1.1 * S(t * 1.05 + 2) + 0.3 * S(t * 2.6)) },
+      { kind: 'move', region: [150, 1000, 90, 40], f: t => [2.2 * gust(t) * S(t * 4.3), 1.2 * S(t * 3.7 + 1)] },
+      { kind: 'move', region: [360, 985, 110, 40], f: t => [2 * gust(t) * S(t * 4.9 + 2), 1.1 * S(t * 4.1)] },
+      { kind: 'move', region: [800, 1000, 100, 40], f: t => [2.2 * gust(t - 0.6) * S(t * 4.5 + 1), 1.2 * S(t * 3.9 + 2)] },
+      { kind: 'move', region: [1030, 990, 80, 40], f: t => [2 * gust(t - 0.6) * S(t * 5.1), 1 * S(t * 3.3 + 1)] },
+      { kind: 'rotate', region: [135, 1145, 95, 32], pivot: [135, 1240], f: t => 1.6 * gust(t + 0.4) * S(t * 1.4 + 1) },
+      { kind: 'rotate', region: [730, 1150, 85, 28], pivot: [738, 1235], f: t => 1.5 * gust(t - 0.3) * S(t * 1.3 + 2) },
+      // elephants (they're cut-outs that walk, see elephantWalk): trunks swinging, mum's ear flapping
+      { kind: 'rotate', region: [396, 1462, 26, 70], pivot: [388, 1398], f: t => 7 * S(t * 2.1) + 3 * S(t * 3.3) },
+      { kind: 'rotate', region: [318, 1345, 34, 46], pivot: [347, 1328], f: t => 6 * S(t * 2.8) * (0.6 + 0.4 * S(t * 0.7)) },
+      { kind: 'rotate', region: [154, 1462, 14, 36], pivot: [150, 1430], f: t => 10 * S(t * 3.4) },
+      { kind: 'rotate', region: [256, 1490, 12, 30], pivot: [252, 1466], f: t => 10 * S(t * 3.8 + 1) },
+      // the tall giraffe stretches up into the acacia and nibbles the leaves; the branch tugs back
+      { kind: 'move', region: [420, 1100, 34, 44], f: t => { const e = eat(t); return [6 * e, -15 * e]; } },
+      { kind: 'rotate', region: [422, 1092, 22, 22], pivot: [412, 1102], f: t => { const e = eat(t); return -7 * e + 2.5 * e * S(t * 10); } },
+      { kind: 'move', region: [462, 1086, 40, 18], f: t => { const e = eat(t); return [-2.5 * e * (0.5 + 0.5 * S(t * 10)), 3.5 * e * (0.5 + 0.5 * S(t * 10 + 0.6))]; } },
+      // the other giraffe bends down to graze
       { kind: 'rotate', region: [441, 1152, 24, 40], pivot: [450, 1210], f: t => -6 * (0.5 + 0.5 * S(t * 0.8 + 1)) },
       // rhino nods at the grass
       { kind: 'rotate', region: [575, 1350, 44, 44], pivot: [618, 1336], f: t => -6 * (0.5 + 0.5 * S(t * 1.2)) },
-      // lions breathe and turn their heads
+      // lions breathe and turn their heads; the lion flicks his tail for the cub
       { kind: 'rotate', region: [722, 1500, 42, 48], pivot: [725, 1565], f: t => -4 * S(t * 0.8) },
       { kind: 'rotate', region: [836, 1488, 64, 74], pivot: [840, 1585], f: t => 2.5 * S(t * 0.6) + 5 * pulse(t + 1, 6, 0.3) },
       { kind: 'rotate', region: [958, 1475, 42, 40], pivot: [955, 1532], f: t => 3.5 * S(t * 0.7 + 2) },
       { kind: 'breathe', region: [900, 1560, 140, 55], pivot: [900, 1606], f: t => 1 + 0.02 * S(t * 1.9) },
       { kind: 'breathe', region: [720, 1570, 60, 30], pivot: [720, 1600], f: t => 1 + 0.02 * S(t * 2.1 + 1) },
+      { kind: 'rotate', region: [952, 1604, 34, 18], pivot: [990, 1598], f: t => tailFlick(t) },
     ],
   },
 };
-// the elephants amble a few px to the right, then hold
-function walkP(t) {
-  const u = Math.min(1, Math.max(0, (t - scenes.binos) / 6));
-  return 10 * u * u * (3 - 2 * u);
+// gusts: the breeze swells and dies away every few seconds
+function gust(t) { return 0.55 + 0.45 * (0.5 + 0.5 * S(t * 0.42)) * (0.6 + 0.4 * S(t * 0.27 + 1)); }
+// giraffe: reach up (1.1 s), nibble (2.6 s), lower (1.1 s), rest (1.4 s)
+export const eatCycle = { period: 6.2, up: 1.1, nibble: 2.6, down: 1.1 };
+export function eat(t) {
+  const E = eatCycle, ph = ((t % E.period) + E.period) % E.period;
+  const sm = (u) => u * u * (3 - 2 * u);
+  if (ph < E.up) return sm(ph / E.up);
+  if (ph < E.up + E.nibble) return 1;
+  if (ph < E.up + E.nibble + E.down) return 1 - sm((ph - E.up - E.nibble) / E.down);
+  return 0;
 }
+// the lion's tail swishes now and then; the cub in front pounces at it
+export function tailFlick(t) { return 14 * S(t * 3.1) * (0.25 + 0.75 * pulse(t, 3.4, 0.45)); }
+// elephants walk to the right (painting px), stepping as they go, then stand and sway
+export const elephantWalk = {
+  family: { dist: 42, step: 11, bob: 2.4, rock: 0.7, from: 0.6, dur: 8 },
+  baby: { dist: 36, step: 8, bob: 3.2, rock: 1.4, from: 0.9, dur: 7.5 },
+};
 
 
 /* --------------------------------------------------------- living painting */

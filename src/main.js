@@ -33,6 +33,7 @@ const PAINTED_JEEP = ['1A', '1A-plate', 'jeep-body', 'wheel-rear', 'wheel-front'
 const PHONE = view.portrait && !!manifest.portrait;
 const LIST = PHONE
   ? [['P3', 'img/P3-1116.webp'], ['img/P3-blur.webp', 'img/P3-blur.webp'], ['img/P4-tiny.webp', 'img/P4-tiny.webp'],
+     ...(manifest.portrait.fx ? [['P3plate', 'img/P3-plate-1116.webp'], ['pfx-eleBaby', 'img/pfx-eleBaby.webp'], ['pfx-eleFamily', 'img/pfx-eleFamily.webp'], ['img/pfx-cub.webp', 'img/pfx-cub.webp']] : []),
      ...Object.keys(manifest.portrait.party).map((k) => ['pparty-' + k, `img/pparty-${k}.webp`])]
   : [...[...(videoMode ? [] : PAINTED_JEEP), '3A', '4A-noparty', ...Object.keys(manifest.party).map((k) => 'party-' + k)].map((n) => [n, url(n)]),
      ['img/3A-blur.webp', 'img/3A-blur.webp'], ['img/4A-tiny.webp', 'img/4A-tiny.webp'], ...(videoMode ? [] : [['img/1A-tiny.webp', 'img/1A-tiny.webp']])];
