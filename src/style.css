@@ -103,9 +103,12 @@ button { font: inherit; color: inherit; }
 .sp-venue:focus-visible { outline: 3px solid #b5694b; outline-offset: 2px; }
 
 /* credit, written up the side of the screen */
-.credit { position: absolute; right: max(6px, env(safe-area-inset-right)); top: 50%; z-index: 5; margin: 0; pointer-events: none;
+.credit { position: fixed; right: max(6px, env(safe-area-inset-right), calc(50vw - 100svh * 9 / 32 + 6px)); top: 50%; z-index: 31; margin: 0; pointer-events: none;
   writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font: 700 12px/1 'Nunito', system-ui, sans-serif;
-  letter-spacing: .14em; color: rgba(255, 252, 244, .9); text-shadow: 0 1px 3px rgba(60, 35, 20, .55), 0 0 10px rgba(60, 35, 20, .3); }
+  letter-spacing: .14em; color: rgba(255, 252, 244, .9); text-shadow: 0 1px 3px rgba(60, 35, 20, .55), 0 0 10px rgba(60, 35, 20, .3);
+  transition: color .4s, text-shadow .4s; }
+body.scrolled .credit { color: rgba(92, 64, 51, .62); text-shadow: none; }   /* over the cream details card */
+.start:not(.gone) ~ .credit { color: rgba(92, 64, 51, .62); text-shadow: none; }
 .wisp { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; will-change: transform;
   background: radial-gradient(closest-side, rgba(255, 246, 226, .9), rgba(255, 238, 210, .45) 55%, rgba(255, 238, 210, 0)); }
 .leaf { position: absolute; left: 0; top: 0; width: 13px; height: 6px; margin: -3px 0 0 -6px; opacity: 0; pointer-events: none;
@@ -174,26 +177,33 @@ body.ended .cue, body.ended .replay-top { opacity: 1; visibility: visible; }
 body.ended.scrolled .cue, body.ended.scrolled .replay-top { opacity: 0; visibility: hidden; }
 body:not(.ended) .details { visibility: hidden; }
 
-/* ------------------------------------------------ details */
-.details { padding: clamp(40px, 8vw, 90px) 16px 70px;
+/* ------------------------------------------------ details: one 9:16 screen */
+/* Everything is sized in em from one font size that follows the screen height, so the card
+   fits a phone screen without scrolling; on wide screens it's a 9:16 column like the film. */
+.details { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; place-items: center;
+  padding: 12px 24px; font-size: clamp(11px, min(1.88svh, 4.1vw), 17px);
   background: var(--paper), radial-gradient(50% 30% at 10% 10%, rgba(212, 163, 89, .16), transparent 70%),
     radial-gradient(45% 30% at 95% 60%, rgba(107, 142, 107, .14), transparent 70%), var(--cream); }
-.card { max-width: 720px; margin: 0 auto; padding: clamp(24px, 6vw, 52px); text-align: center;
+.card { box-sizing: border-box; width: min(100%, calc((100svh - 24px) * 9 / 16)); padding: 1.6em 1.3em 1.4em; text-align: center;
   background: var(--paper), var(--card); border: 1.5px solid rgba(92, 64, 51, .16);
   border-radius: 34px 44px 38px 40px / 42px 34px 44px 36px; box-shadow: 0 30px 60px -40px rgba(92, 64, 51, .7); }
-.kicker { margin: 0; font-weight: 700; color: var(--brown-soft); }
-.title { margin: .05em 0 .1em; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(2.8rem, 12vw, 4.6rem); line-height: 1; }
-.title span { color: #b9853a; }
-.lede { margin: .4em auto 1.4em; max-width: 32em; color: var(--brown-soft); }
-.facts { display: grid; gap: 14px; margin: 0 0 1.6em; text-align: left; }
-@media (min-width: 640px) { .facts { grid-template-columns: 1fr 1fr; } }
-.facts > div { padding: 16px 18px; border-radius: 18px 24px 20px 22px; background: rgba(250, 238, 212, .55); border: 1px solid rgba(92, 64, 51, .1); }
-.facts dt { font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 1.5rem; line-height: 1.1; color: var(--sage); }
-.facts dd { margin: .2em 0 0; }
-.chip { display: inline-block; margin-top: .4em; padding: .1em .7em; border-radius: 999px; font-size: .82rem; font-weight: 800; color: var(--sage); background: rgba(107, 142, 107, .16); }
+.kicker { margin: 0; font-weight: 700; color: var(--brown-soft); font-size: 1em; }
+.title { margin: .1em 0 0; line-height: 1; font-weight: 400; }
+.title .t1 { display: block; font: 400 3em/1.05 'Great Vibes', 'Dancing Script', cursive; }
+.title .t2 { display: block; font: 900 2.55em/1.05 'Cinzel Decorative', Georgia, serif; color: #a8702f; white-space: nowrap; }
+.lede { margin: .5em auto .9em; max-width: 26em; color: var(--brown-soft); font-size: .95em; line-height: 1.4; }
+.facts { display: grid; gap: .55em; margin: 0 0 1em; text-align: left; font-size: .98em; line-height: 1.4; }
+.facts > div { display: grid; grid-template-columns: 5.3em 1fr; gap: .2em .5em; align-items: baseline;
+  padding: .6em .85em; border-radius: 18px 24px 20px 22px; background: rgba(250, 238, 212, .55); border: 1px solid rgba(92, 64, 51, .1); }
+.facts dt { white-space: nowrap; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 1.3em; line-height: 1.1; color: var(--sage); }
+.facts dd { margin: 0; }
+.chip { display: inline-block; margin-top: .2em; padding: .05em .6em; border-radius: 999px; font-size: .82em; font-weight: 800; color: var(--sage); background: rgba(107, 142, 107, .16); }
 .placeholder { background: rgba(212, 163, 89, .25); border-radius: 4px; padding: 0 .25em; }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.sign { margin: 1.8em 0 0; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 1.8rem; }
+.details .btn-small { padding: .3em .9em; font-size: .88em; margin-top: .45em; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
+.actions .btn { font-size: .95em; padding: .65em .8em; }
+.actions .btn-wa { grid-column: 1 / -1; font-size: 1.08em; padding: .75em 1em; }
+.sign { margin: .8em 0 0; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 1.45em; line-height: 1.2; }
 
 /* ------------------------------------------------ debug */
 .debug-svg { position: absolute; left: 0; top: 0; width: 2752px; height: 1536px; pointer-events: none; overflow: visible; }

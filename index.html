@@ -28,7 +28,6 @@
     <div class="backdrop" id="bg3" style="background-image:url(img/4A-tiny.webp)"></div>
     <div class="world" id="world"></div>
     <div class="dark" id="dark"></div>
-    <p class="credit">@designedbymunira</p>
     <h1 class="sr-only">Come celebrate Adam's Wild ONE — 20 April 2027</h1>
   </div>
 
@@ -66,30 +65,30 @@
   <button class="pill cue" id="cue" type="button">See the details <span aria-hidden="true">↓</span></button>
   <button class="pill replay-top" type="button" data-replay>↻ Replay</button>
 
-  <!-- 6. details -->
+  <!-- 6. details: sized to fit one 9:16 screen -->
   <main class="details" id="details">
     <article class="card">
       <p class="kicker">You're invited to</p>
-      <h2 class="title">Adam's <span>Wild ONE</span></h2>
+      <h2 class="title"><span class="t1">Adam's</span> <span class="t2">Wild ONE</span></h2>
       <p class="lede">Our little explorer is turning one! Grab your binoculars and join us for a safari celebration.</p>
 
       <dl class="facts">
         <div><dt>When</dt><dd><strong id="dDate"></strong><br><span id="dTime" data-ph></span> <span class="chip" id="dCount"></span></dd></div>
-        <div><dt>Where</dt><dd><strong id="dVenue" data-ph></strong><br><span id="dAddress" data-ph></span><br>
-          <a class="btn btn-small" id="dMaps" target="_blank" rel="noopener">Open in Maps</a></dd></div>
+        <div><dt>Where</dt><dd><strong id="dVenue" data-ph></strong><span id="dAddress" data-ph></span><br>
+          <a class="btn btn-small" id="dMaps" target="_blank" rel="noopener">Open in Maps ↗</a></dd></div>
         <div><dt>Dress code</dt><dd>Safari chic &amp; earth tones — explorer hats welcome!</dd></div>
-        <div><dt>RSVP</dt><dd>By <span id="dRsvpBy" data-ph></span> on WhatsApp to <span id="dRsvpName" data-ph></span> (<span id="dPhone"></span>)</dd></div>
+        <div><dt>RSVP</dt><dd>By <strong id="dRsvpBy" data-ph></strong> on WhatsApp to <strong id="dRsvpName" data-ph></strong> (<span id="dPhone"></span>)</dd></div>
       </dl>
 
       <div class="actions">
         <a class="btn btn-wa" id="dWhatsApp" target="_blank" rel="noopener">RSVP on WhatsApp</a>
-        <a class="btn" id="dGoogle" target="_blank" rel="noopener">Add to Google Calendar</a>
-        <button class="btn" id="dIcs" type="button">Download .ics</button>
-        <button class="btn btn-ghost" type="button" data-replay>Replay the safari</button>
+        <a class="btn" id="dGoogle" target="_blank" rel="noopener" aria-label="Add to Google Calendar">📅 Add to Calendar</a>
+        <button class="btn btn-ghost" type="button" data-replay>↻ Replay the safari</button>
       </div>
       <p class="sign">With love, <span id="dHosts" data-ph></span></p>
     </article>
   </main>
+  <p class="credit" aria-label="Designed by Munira">@designedbymunira</p>
 
   <script type="module" src="/src/main.js"></script>
 </body>

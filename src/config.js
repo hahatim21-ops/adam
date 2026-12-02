@@ -17,10 +17,10 @@ export const party = {
   endTime: '20:00',                         // a guess for the calendar entry; change if you know it
   timezone: 'Asia/Kolkata',
   venueName: 'Jamali Apartments',
-  venueAddress: '[VENUE ADDRESS]',
+  venueAddress: '',                        // street address, shown under the venue if filled in
   mapsLink: 'https://share.google/2MnbilDae8GqvpOTh',   // Google Maps pin for the venue
-  rsvpBy: '[DATE]',
-  rsvpName: '[NAME]',
+  rsvpBy: '1st April, 2027',
+  rsvpName: 'Munira',
   rsvpPhone: '+91 88797 21953',             // WhatsApp number with country code
   hosts: 'Munira & Abdeali Suratwala',
   whatsappMessage: "We'll be there for Adam's Wild ONE! 🦁",

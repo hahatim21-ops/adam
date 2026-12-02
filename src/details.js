@@ -14,7 +14,8 @@ export function fillDetails(p) {
   set('#dDate', p.dateLabel);
   set('#dTime', p.time);
   set('#dVenue', p.venueName);
-  set('#dAddress', p.venueAddress);
+  set('#dAddress', isPlaceholder(p.venueAddress) ? '' : ', ' + p.venueAddress);
+  $('#dAddress').hidden = isPlaceholder(p.venueAddress);
   set('#dHosts', p.hosts);
   set('#dRsvpBy', p.rsvpBy);
   set('#dRsvpName', p.rsvpName);
@@ -54,19 +55,4 @@ export function fillDetails(p) {
   if (place) g.searchParams.set('location', place);
   $('#dGoogle').href = g.toString();
 
-  $('#dIcs').addEventListener('click', () => {
-    const esc = (s) => s.replace(/([,;\\])/g, '\\$1');
-    const dt = timed
-      ? [`DTSTART${p.timezone ? `;TZID=${p.timezone}` : ''}:${ymd}T${hm(p.startTime)}`, `DTEND${p.timezone ? `;TZID=${p.timezone}` : ''}:${ymd}T${hm(p.endTime || p.startTime)}`]
-      : [`DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${nextYmd}`];
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wild ONE//Invite//EN', 'BEGIN:VEVENT',
-      `UID:wild-one-${ymd}@invite`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, ...dt,
-      `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(details)}`, place ? `LOCATION:${esc(place)}` : '', 'END:VEVENT', 'END:VCALENDAR']
-      .filter(Boolean).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = `${p.child}-wild-one.ics`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  });
 }
